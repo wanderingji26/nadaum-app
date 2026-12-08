@@ -1,0 +1,106 @@
+/* 여러 화면이 같이 쓰는 모양 — docs/prototype.html의 공통 규칙을 옮김 */
+
+/* 화면 한 장: 가운데 정렬, 좌우 여백 20px, 아래는 하단 탭 자리만큼 비움 */
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: var(--gutter) var(--gutter) 104px;
+}
+
+/* 한국어는 낱말 중간에서 줄이 바뀌지 않게 */
+body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--screen-title-size);
+  line-height: var(--screen-title-line);
+  font-weight: var(--screen-title-weight);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-line);
+  font-weight: var(--section-title-weight);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sage-deep);
+  outline-offset: 2px;
+}
+
+.sub {
+  margin: 4px 0 0;
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--muted);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+/* 섹션 제목 줄: 아이콘 + 제목 + 오른쪽 작은 글 */
+.sec {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: var(--space-24) 0 var(--space-12);
+}
+
+.sec small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-size: var(--caption-sm-size);
+  background: var(--sage-tint);
+  color: var(--ink);
+}
+
+/* 주요 버튼 (네이비 채움) — 한 화면에 하나만 */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--body-size);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
