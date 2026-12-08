@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나답게 살기</title>
+<meta name="claude:search" content="수지 웰치의 '어떻게 나를 만들 것인가' 틀로 가치관, 적성, 성격을 스스로 정의하는 개인용 모바일 앱 프로토타입. 자화상 홈, 15가지 가치관의 갈망과 실현 점수, 8가지 인지 영역과 커리어 특성 나침반, 매일의 오늘 점검, 프루스트 설문 같은 탐구 도구를 AI 코치와 함께 진행하고 기록한다. 오프화이트 바탕에 네이비와 세이지, 테라코타 포인트의 자기탐구 저널.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 차분한 자기탐구 저널, 판단하지 않는 말투
+   IDEA: 손에 쥐는 작은 노트. 자화상이 표지, 탭이 책갈피
+   PICTURE: 홈의 해·새싹·책 일러스트와 큰 나침반, 가치마다 선 아이콘
+   COLOUR/TYPE: 나답게 살기 디자인 시스템 (오프화이트 #FAF9F6, 네이비 #263D52, 세이지 #A8B7A2·#52725E, 테라코타 #B96A51) / Pretendard → Noto Sans KR
+   LAYOUT: 390px 모바일 한 칼럼, 하단 탭 5개, 넓은 화면에선 가운데 정렬 */
+:root{--bg:#FAF9F6;--ink:#263D52;--muted:#5E6B76;--sage:#A8B7A2;--tint:#E9EEE6;--deep:#52725E;--terra:#B96A51;--ttint:#F6E9E3;--ttext:#8A4A35;--card:#FFFDFA;--line:#E9E1D4;--sun:#F2D78F;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:20px 20px 104px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.top b{font-size:20px;margin-right:auto}
+.sync{font-size:12px;color:var(--muted)}
+.tagline{display:flex;align-items:center;gap:10px;margin:2px 0 14px}
+.tagline i{font-family:"Cormorant Garamond",serif;font-size:17px;color:var(--terra)}
+.tagline span{flex:1;height:1px;background:var(--line)}
+h1{font-size:26px;line-height:1.3;margin:0}
+h2{font-size:19px;font-weight:600;margin:0}
+.sub{font-size:14px;color:var(--muted);margin:4px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px}
+.sec{display:flex;align-items:center;gap:8px;margin:24px 0 12px}
+.sec small{margin-left:auto;font-size:12px;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;width:100%;border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:16px;font-weight:500;text-decoration:none}
+.btn.line{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+.btn.text{background:none;color:var(--muted);min-height:48px}
+.btn[disabled]{opacity:.5;cursor:default}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:5px 11px;font-size:13px;background:var(--tint);color:var(--ink);border:0}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{flex:1;min-height:44px;white-space:nowrap;border:0;border-radius:999px;background:none;padding:0 14px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--sage);font-weight:600}
+.seg button[aria-pressed=true]::before{content:"✓ "}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:11px 13px;font-size:16px;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:none;border:2px solid var(--ink);padding:10px 12px}
+.lbl{display:flex;align-items:center;gap:6px;font-size:14px;margin:12px 0 6px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;z-index:30}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;font-size:12px;color:var(--muted);text-decoration:none}
+nav.tabs a[aria-current=page]{color:var(--ink);font-weight:700}
+nav.tabs a[aria-current=page] svg{stroke:var(--deep);fill:var(--tint)}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+<div class="app">
+<div class="top">
+<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#52725E" stroke-width="2"/><path d="M26 14l-4 10-8 2 4-10z" fill="#52725E"/></svg>
+<b>나답게 살기</b><span class="sync" id="sync">이 브라우저에 저장 중</span>
+</div>
+<main id="view" aria-live="polite"></main>
+</div>
+<nav class="tabs" aria-label="주요 메뉴"><div id="tabs"></div></nav>
+
+<style>
+.hero{position:relative;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.hero h1{width:62%;font-size:24px;margin:8px 0 6px}
+.hero svg.art{position:absolute;right:-8px;top:-4px;width:150px;height:160px}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vcard{display:flex;align-items:center;gap:10px;border-radius:16px;padding:14px 12px;text-decoration:none;color:inherit;background:var(--tint);border:0;text-align:left;width:100%}
+.vcard:nth-child(even){background:var(--ttint)}
+.vcard svg{width:38px;height:38px}
+.vcard b{font-size:16px}.vcard b em{font-style:normal;color:var(--terra);margin-left:4px}
+.vcard span span{display:block;font-size:12px;color:var(--muted)}
+.compass{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit}
+.compass svg{width:100%;max-width:320px;height:auto;align-self:center}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.quote{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:12px 0;text-decoration:none;color:inherit}
+.quote q{font-weight:700;flex:1;quotes:none}
+.dots{display:grid;grid-template-columns:84px repeat(7,minmax(0,1fr));gap:6px;align-items:center;font-size:13px}
+.dot{height:18px;width:18px;justify-self:center;border-radius:50%;border:2px solid var(--line)}
+.dot.y{background:var(--deep);border-color:var(--deep)}
+.dot.h{background:linear-gradient(90deg,var(--deep) 50%,var(--tint) 50%);border-color:var(--deep)}
+.dot.n{border-color:#D9A894}
+.dot.t{border:2px dashed var(--terra)}
+</style>
+
+<style>
+.vlist{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.vrow{overflow:hidden}
+.vhead{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;background:none;text-align:left}
+.vrow.open .vhead{background:var(--tint)}
+.vrow.open .vhead svg.ic{width:42px;height:42px}
+.vhead .nm{font-weight:700;font-size:16px}
+.vhead .ds{font-size:13px;color:var(--muted);flex:1}
+.vhead .sc{font-size:19px;font-weight:700;color:var(--terra)}
+.vbody{padding:14px}
+.meter{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 8px;font-size:15px;font-weight:700}
+.meter em{font-style:normal;color:var(--terra);font-size:20px}.meter em small{color:var(--muted);font-size:14px;font-weight:400}
+.cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cells button{height:44px;border:0;background:none;padding:16px 0}
+.cells button span{display:block;height:12px;border-radius:6px;background:var(--line)}
+.cells.d button.on span{background:var(--deep)}
+.cells.p button.on span{background:var(--terra)}
+.path{display:flex;align-items:center;gap:10px;background:var(--ttint);color:var(--ttext);border-radius:12px;padding:10px 12px;font-size:14px;margin:12px 0}
+.ev{font-size:13px;color:var(--muted);margin:8px 0 0;padding-left:16px}
+.row2{display:flex;gap:8px;margin-top:14px}
+.row2 .btn{flex:1}
+.icbtn{width:52px;min-height:52px;flex:none;border:1.5px solid var(--ink);border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center}
+</style>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;min-height:96px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:13px;text-align:center}
+.tile[aria-pressed=true]{border:2px solid var(--deep);background:var(--tint);font-weight:600}
+.tile[aria-pressed=true]::before{content:"✓";color:var(--deep);font-weight:700;line-height:1}
+.pills{display:flex;gap:6px}
+.pills button{flex:1;min-height:48px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px}
+.pills button[aria-pressed=true]{border:2px solid var(--deep);background:var(--tint);font-weight:600}
+.pills button[aria-pressed=true]::before{content:"✓ "}
+.cert{font-size:11px;border-radius:999px;padding:2px 8px;background:#F0EBE2}
+.cert.h{background:var(--tint)}
+.dir{padding:14px}
+.dir h3{margin:0 0 4px;font-size:16px}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:8px 0}.bar i{display:block;height:8px;border-radius:4px;background:var(--deep)}
+</style>
+
+<style>
+.q{padding:16px;margin-top:12px}
+.q.on{border:2px solid var(--ink)}
+.q .k{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.q .t{font-size:18px;font-weight:700;line-height:1.45;margin:8px 0 12px}
+.ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ans button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:14px}
+.ans button[aria-pressed=true]{border:2px solid var(--deep);background:var(--tint);font-weight:600}
+.q.daily{background:var(--ttint);border:0}
+.prog{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:13px;color:var(--muted)}
+.prog div{flex:1;height:8px;border-radius:4px;background:var(--line)}.prog div i{display:block;height:8px;border-radius:4px;background:var(--terra)}
+</style>
+
+<style>
+.tgroup{margin-top:10px}
+.trow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.trow:last-child{border-bottom:0}
+.trow .nm{flex:1;display:flex;flex-direction:column}.trow .nm small{font-size:12px;color:var(--muted)}
+.pill{font-size:12px;border-radius:999px;padding:4px 10px;border:1.5px solid var(--ink);white-space:nowrap}
+.pill.rec{border:1.5px dashed var(--terra);color:var(--ttext)}
+.pill.off{border:1px solid var(--line);color:var(--muted)}
+.pill.done{background:var(--tint);border-color:var(--deep)}
+.ring{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:14px}
+.ai{background:var(--tint);border-radius:16px;padding:14px 16px;margin-top:12px}
+.ai .h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.clue{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:999px;padding:0 12px;font-size:13px;border:1.5px dashed var(--deep);background:var(--card)}
+.clue[aria-pressed=true]{border-style:solid;background:var(--sage);font-weight:600}
+.prev{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:12px;width:100%;text-align:left}
+</style>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgb(20 30 40/.45);display:flex;align-items:flex-end;justify-content:center;z-index:40}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:min(480px,100%);height:min(90vh,780px);border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.panel header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.panel header b{margin-right:auto}
+.panel header button{min-width:48px;min-height:48px;border:0;background:none;font-size:24px}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;font-size:15px}
+.m.ai{background:var(--tint);align-self:flex-start;border-bottom-left-radius:4px}
+.m.me{background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.prop{background:var(--card);border:2px solid var(--deep);border-radius:16px;padding:16px}
+.compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--card)}
+.compose textarea{height:56px;resize:none}
+.compose .btn{width:auto;padding:0 18px}
+.form{flex:1;overflow-y:auto;padding:16px}
+@media(min-width:700px){.sheet{align-items:center}.panel{border-radius:20px}}
+</style>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
+<div class="panel">
+<header><b id="sheetT">AI와 함께 들여다보기</b><button id="sheetX" aria-label="닫기">×</button></header>
+<div id="sheetBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+</div>
+</div>
+
+<script>
+{
+/* ---------- 아이콘 ---------- */
+const P={
+compass:'<circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#B96A51" stroke="#263D52"/>',
+heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+sunrise:'<path d="M7 17a5 5 0 0 1 10 0z" fill="#F2D78F" stroke="#C9A24A"/><path d="M2 17h20" stroke="#52725E"/><path d="M12 6v3M5.5 9l2 2M18.5 9l-2 2" stroke="#C9A24A"/>',
+flower:'<circle cx="12" cy="7.5" r="3.3"/><circle cx="16.5" cy="12" r="3.3"/><circle cx="12" cy="16.5" r="3.3"/><circle cx="7.5" cy="12" r="3.3"/>',
+speech:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01" stroke-width="2.4"/>',
+ripple:'<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9"/>',
+pin:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+flag:'<path d="M3 20l6-10 4 5 3-4 5 9z"/><path d="M14 4v6M14 4h4l-1 1.5 1 1.5h-4"/>',
+coin:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v11"/>',
+people:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c1-3.5 3-5 6-5s5 1.5 6 5M10 20c1-3.5 3-5 6-5s5 1.5 6 5"/>',
+house:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+case:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18"/>',
+star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',
+hand:'<path d="M4 14h3l4 2h4a1.5 1.5 0 0 0 0-3h-3"/><path d="M7 14v6H4v-6M11 16l6-2.5a1.5 1.5 0 0 1 1.5 2.5L13 20H7"/><path d="M14 5.5a2 2 0 0 1 3.5-1.3A2 2 0 0 1 21 5.5c0 2-3.5 4-3.5 4S14 7.5 14 5.5z"/>',
+spot:'<path d="M12 3v3M5 6l2 2M19 6l-2 2"/><path d="M8 21l2-9h4l2 9z"/><path d="M9 12h6"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+bridge:'<path d="M3 17c3-6 6-8 9-8s6 2 9 8M3 17h18M8 17v-4M16 17v-4"/>',
+eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
+lens:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/>',
+steps:'<path d="M4 20h4v-4h4v-4h4V8h4"/>',
+cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+bulb:'<path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3zM9.5 20h5"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/>',
+leaf:'<path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15z"/><path d="M5 19l8-8"/>',
+user:'<circle cx="12" cy="7" r="3.5"/><path d="M5 21c1-4 3.5-6.5 7-6.5s6 2.5 7 6.5"/>',
+cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+book:'<path d="M3 6c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 7v13"/>',
+grid:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
+net:'<circle cx="12" cy="12" r="2.5"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6.5l4 4M18 6.5l-4 4M6 17.5l4-4M18 17.5l-4-4"/>',
+enne:'<circle cx="12" cy="12" r="9"/><path d="M12 3L4.5 17h15zM12 21L6 8M12 21l6-13"/>',
+mbti:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+fb:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="3.5" r="1.8"/><circle cx="20" cy="15" r="1.8"/><circle cx="4" cy="15" r="1.8"/><path d="M12 5.5V9M18.4 14.2L14.6 13M5.6 14.2L9.4 13"/>',
+spark:'<path d="M10 3l1.6 4.6L16 9l-4.4 1.4L10 15l-1.6-4.6L4 9l4.4-1.4zM18 13l.8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8z" fill="currentColor" stroke="none"/>',
+mark:'<path d="M7 4h10v16l-5-4-5 4z"/>',
+back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+right:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+down:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M6 15l6-6 6 6"/>',
+redo:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',
+chat:'<path d="M5 6h14v9H10l-4 3v-3H5z"/>'};
+const I=(k,c="")=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k]||""}</svg>`;
+
+/* ---------- 데이터 (노션 노트 기반) ---------- */
+const V=[
+["agency","에이전시","내 뜻대로 산다 · 자기 결정권","나의 선택","compass",7,"명령·지시받기보다 각자 자율적으로 해내는 것을 선호한다. 내 뜻대로 살고 싶은 갈망이 매우 크다.","남 눈치와 타인의 시선을 많이 신경 쓴다.",[[4,"노션 토글의 초기 자기평가","12/03"],[7,"자화상 정리 시 갱신","12/08"]],"최근에 '이건 내가 정했다' 또는 '이건 남이 정해서 답답했다'고 느낀 순간이 있어?","연봉을 20% 더 주는 대신, 일하는 방식과 시간을 회사가 전부 정한다면 받아들일 거야?"],
+["eudemonia","유데모니아","잘 먹고 노는 기술 · 웰빙","돌봄과 즐거움","heart",7,"스스로를 챙기고 기분 좋게 만들며, 내가 선택한 방식으로 풍족함을 채울 때 행복하다.","",[[7,"초기 자기평가","12/03"]],"최근 스스로를 잘 챙겼다고 느낀 날은 어떤 날이었어?","중요한 시기라서 몇 주 동안 운동, 취미, 좋은 식사를 모두 끊어야 한다면 어떤 기분일 것 같아?"],
+["scope","스코프","자극을 향한 열망 · 도전과 배움","새로운 경험","sunrise",6,"예측 가능한 고요함은 나에게 고통이다. 새로운 것을 시도하며 풍족한 삶을 살고 싶다.","불안도 많아서 뛰어들고 시작하는 것을 두려워한다.",[[6,"초기 자기평가","12/03"]],"최근 새로운 걸 시도하면서 살아 있다고 느낀 경험이 있어?","앞으로 5년이 지금과 거의 똑같을 거라고 확정된다면, 안도감과 답답함 중 어느 쪽이 더 클까?"],
+["beholderism","비홀더리즘","보는 즐거움의 미학","아름다움과 미감","flower",6,"아름다운 것에 끌린다. 나의 만족을 위해 차려입고 인테리어를 한다.","귀차니즘이 심해 오래 지속하지는 못한다.",[[6,"초기 자기평가","12/03"]],"공간이나 외모, 물건이 아름다워서 기분이 확 좋아졌던 순간이 있어?","기능은 완벽하지만 보기 싫은 공간에서 매일 일해야 한다면 버틸 수 있어?"],
+["voice","보이스","창의적인 자기 표현","나다운 표현","speech",6,"내 개성을 드러내고 내가 누구인지 알아주길 바라는 욕망이 있다.","평가에 대한 두려움으로 시작이 어렵다.",[[6,"초기 자기평가","12/03"]],"'이게 나다운 표현이다'라고 느낀 결과물이나 순간이 있어?","내 이름과 개성이 전혀 드러나지 않는 일만 계속해야 한다면 괜찮을까?"],
+["radius","레이디어스","세상에 주는 영향력","선한 영향","ripple",5,"사회에 선한 영향력을 주고 싶은 갈망은 있다.","논란이나 비판을 감수하면서까지 원하지는 않는다.",[[5,"초기 자기평가","12/03"]],"누군가에게 좋은 영향을 줬다고 느껴서 뿌듯했던 적이 있어?","내가 한 일이 세상에 아무 흔적도 남기지 않는다면 아쉬울까?"],
+["place","플레이스","내가 사는 곳이 나다","나의 장소","pin",5,"적응력이 높아 어디든 살 수는 있다.","더럽고 복잡한 도시, 날씨가 안 좋은 곳은 힘들다.",[[5,"초기 자기평가","12/03"]],"어떤 장소에 있을 때 가장 나답다고 느껴?","조건은 좋지만 날씨나 환경이 맞지 않는 도시로 이사해야 한다면 갈 거야?"],
+["achievement","어치브먼트","정상을 향한 갈증","보여지는 성취","flag",4,"성과를 내고 인정받고 싶은 욕구가 어느 정도 있다.","심한 편은 아니다.",[[4,"초기 자기평가","12/03"]],"성과를 인정받았을 때 가장 기뻤던 순간은 언제였어?","아무도 모르는 큰 성공과, 모두가 알아주는 평범한 성과 중 하나를 고른다면?"],
+["affluence","어플루언스","돈","원하는 생활","coin",4,"가난하게 살고 싶지는 않다. 웰빙과 연결되는 집은 중요하다.","돈이 최우선은 아니고 만족하는 수준이 있다.",[[4,"초기 자기평가","12/03"]],"돈 때문에 선택이 달라졌던 경험이 있어?","정말 하고 싶은 일인데 수입이 지금의 절반이라면 할 거야?"],
+["belonging","빌롱잉","함께일 때 빛나는 유대감","깊은 관계","people",4,"오래 혼자 지내면 우울하다. 깊은 관계를 선호한다.","얕은 관계엔 의미를 못 느끼고 개인주의가 더 크다.",[[4,"초기 자기평가","12/03"]],"어떤 사람들과 함께 있을 때 가장 편하고 빛난다고 느껴?","몇 달 동안 혼자 지내며 원하는 일만 할 수 있다면 기쁠까, 외로울까?"],
+["familycentrism","패밀리센트리즘","삶의 중력은 가족","가족","house",3,"가족에 대한 고민이 내 결정에 영향을 주는 게 불편하다.","유대감 높은 가정을 보면 부러움도 있다.",[[3,"초기 자기평가","12/03"]],"가족 때문에 중요한 결정을 바꾼 적이 있어? 그때 기분은 어땠어?","가족 행사와 나에게 중요한 계획이 겹치면 어느 쪽을 고를 것 같아?"],
+["workcentrism","워크센트리즘","일이 곧 삶","일","case",3,"일도 중요하지만 웰빙을 해치는 수준으로 하고 싶지는 않다.","",[[3,"초기 자기평가","12/03"]],"일에 몰입해서 시간 가는 줄 몰랐던 적이 있어?","생활이 보장된 채 1년 동안 일을 완전히 쉬어도 된다면 쉴 거야?"],
+["cosmos","코스모스","믿음의 질서","믿음","star",3,"믿음이 가는 종교가 있어 '소울'도 챙기고 싶다.","너무 빠져들고 싶지는 않다.",[[3,"초기 자기평가","12/03"]],"믿음이나 영적인 시간이 위로가 됐던 순간이 있어?","그런 시간이 일상에서 완전히 사라진다면 허전할까?"],
+["nonsibi","논 시비","타인을 위한 헌신","헌신","hand",2,"돕긴 하지만 최우선은 아니다. 적당한 거리가 편하다.","추가 탐색이 필요하다.",[[2,"초기 자기평가","12/03"]],"누군가를 도왔을 때 보람이 컸던 기억이 있어?","매주 내 시간의 상당 부분을 누군가를 돕는 데 써야 한다면 보람과 부담 중 어느 쪽이 클까?"],
+["luminance","루미넌스","대중적 인정과 유명세","스포트라이트","spot",2,"모두에게 유명해지고 싶은 마음은 별로 없다.","주변 사람들에게 사랑받고 싶은 욕심은 있다.",[[2,"초기 자기평가","12/03"]],"많은 사람의 주목을 받았던 순간, 기분이 어땠어?","많은 사람이 나를 알아보는 삶과, 주변 몇 명만 나를 깊이 아는 삶 중 어느 쪽이 끌려?"]
+].map(a=>({id:a[0],name:a[1],desc:a[2],short:a[3],ic:a[4],score:a[5],practice:null,reason:a[6],counter:a[7],history:a[8].map(h=>({score:h[0],note:h[1],date:h[2]})),evidence:[],opening:a[9],tradeoff:a[10]}));
+
+const C=[
+["time","시간 감각","clock","시야가 얼마나 멀리 가나요?",[["미래집중형","clock"],["현재집중형","steps"],["균형집중형","bridge"]],null,"미정","큰 그림을 보지만 몇 주·몇 달 안에 진전이 보여야 힘이 나요.","1년 뒤에야 성과가 보이는 큰 목표와, 매주 성과가 보이는 작은 목표 중 어느 쪽에서 더 오래 버텨?"],
+["approach","업무 접근 방식","bridge","한 파트를 깊게, 아니면 여러 파트를 연결하나요?",[["제너럴리스트","grid"],["스페셜리스트","lens"],["가교형","bridge"]],"가교형","낮음","목적과 여러 파트의 흐름을 연결하는 쪽으로 손이 가요.","처음 보는 분야 5개를 얕게 아는 것과, 한 분야를 깊게 아는 것 중 어느 쪽이 더 즐거워?"],
+["visual","시각 비교 속도","eye","디테일을 얼마나 빠르고 정밀하게 보나요?",[["매의 눈","eye"],["흐린 눈 (재확인 필수형)","redo"],["리스트 확인형","steps"]],"흐린 눈 (재확인 필수형)","높음","여유가 있어도 숫자·문자 차이를 놓치는 경험이 반복됐어요.","시간이 충분할 때도 차이를 놓쳐, 아니면 급할 때만 놓쳐?"],
+["inductive","귀납적 추론","lens","답이 먼저 떠오르고, 이유는 나중에 따라오나요?",[["진단형 문제 해결사","bulb"],["팩트 체커","flask"],["분석형","chart"]],"진단형 문제 해결사","높음","드라마를 보다 범인을 먼저 맞히곤 해요. 이유는 나중에 정리돼요.","그 직관은 나중에 맞은 적이 많았어, 틀린 적이 많았어?"],
+["sequential","순차적 추론","steps","실행 순서를 어떻게 짜나요?",[["설계자","cube"],["과정지향형","steps"],["협업형 기획자","people"]],"협업형 기획자","낮음","기존 틀로 단계·역할을 조정하고 마감까지 연결했어요.","정해진 절차가 있을 때 편안해, 아니면 답답해? 어떤 상황에서 달라져?"],
+["spatial","공간시각화","cube","머릿속 종이접기가 자연스러운가요?",[["공간시각화형","cube"],["추상적 사고형","bulb"],["공간 계획형","grid"]],"추상적 사고형","낮음","공간 구조보다 개념·목적·아이디어가 자연스러워요.","공간 구조를 다루는 일과 개념을 다루는 일 중 시간이 더 빨리 가는 쪽은?"],
+["ideation","아이디어 생성","bulb","많이 쏟아내나요, 하나를 다듬나요?",[["창의력 집단 사고형","spark"],["집중적 사고형","lens"],["아이디어 기여형","people"]],"집중적 사고형","높음","한두 개를 붙잡고 고객에게 유용하게 발전시켜요.","아이디어 10개를 빨리 내는 것과 남의 아이디어 1개를 쓸모 있게 다듬는 것 중 어느 쪽이 재밌어?"],
+["numerical","수리적 추론","chart","숫자를 어떻게 다루는 게 자연스럽나요?",[["수리탐정","lens"],["수리 점검자","steps"],["수리 예측자","chart"]],null,"미정","계산·패턴 해석 모두 강점으로 체감하지 않아요.","숫자 뒤의 이유를 찾기, 공식으로 정확히 계산하기, 추세로 앞날 예상하기 중 가장 자연스러운 건?"]
+].map(a=>({id:a[0],name:a[1],ic:a[2],q:a[3],opts:a[4],selected:a[5],cert:a[6],evidence:a[7],disc:a[8],history:[]}));
+
+const K=[["W","서 · 탐구성",.9,"단서가 많아요","이유와 핵심을 묻고, 고객 반응으로 가설을 수정하며 탐구를 이어 가요.","최신 감각은 아직 확인 전이에요."],["E","동 · 유연성",.72,"함께 나타나요","모호함에 크게 불편하지 않고 방법을 조정해요.","큰 갈등 속 적응은 아직 확인 전이에요."],["N","북 · 대담성",.35,"탐색 중","관계·판단 걱정으로 필요한 말을 꺼내기 힘들 때가 있어요.","지구력·결단력은 아직 몰라요."],["S","남 · 안정성",.5,"탐색 중","자기 돌봄과 프로젝트 완수 경험이 있어요.","회복탄력성 등은 더 살펴봐야 해요."]];
+
+const PROUST=["가장 살고 싶은 곳은 어디인가?","가장 좋아하는 덕목은 무엇인가?","당신에게 완벽한 행복은 무엇인가?","당신의 현존하는 영웅은 누구인가?","가장 싫어하는 성격은 무엇인가?","당신에게 가장 큰 두려움은 무엇인가?","가장 갖고 싶은 재능은 무엇인가?","가장 존경하는 인물은 누구인가?","지금까지 가장 큰 성취는 무엇인가?","불행의 가장 밑바닥은 어디인가?","가장 좋아하는 취미는 무엇인가?","가장 사랑하는 사람이나 대상은?","당신의 만트라는 무엇인가?","나는 ______ 해야 한다.","나는 절대로 ______에 대해 사과하지 않을 것이다.","나는 ______ 때는 절대 슬프지 않다.","인생에서 ______에 가장 감사하다."];
+const PROUST_INIT={0:{answer:"나는 깨끗하고 운동하기 좋은 도시에서 살고 싶다. 취향대로 세련되게 입고, 독서·운동·소셜 활동을 즐기며, 여러 관심사를 일로 발전시킬 선택권을 원한다. 성수와 호주는 그런 삶을 떠올리게 한다.",reflection:"",clues:[]},1:{answer:"나는 자기 생각과 취향을 당당하게 표현하는 주체성, 타인을 다정하게 대하는 마음, 함께 있는 사람이 편하게 자신을 드러내도록 하는 유머와 활기를 좋아한다.",reflection:"",clues:[]}};
+
+const TOOLS=[
+["가치관","무엇을 갈망하는가","heart",[["proust","프루스트 설문","부록 3","book","app"],["six","식스 스퀘어드","부록 1","grid","wait"],["whose","누구의 삶 차트","부록 2","people","wait"],["ao","알파오메가 테스트","부록 4","star","wait"],["bridge","가치관 다리","","bridge","wait"]]],
+["성격","어떤 일을 해낼 수 있는가","compass",[["pie","360도 피드백 · PIE360","외부 진행","fb","ext"],["rheti","애니어그램 · RHETI","부록 5 · 외부 검사","enne","ext"],["mbti","MBTI","외부 검사","mbti","ext"]]],
+["적성","무엇을 타고났는가","leaf",[["rel","관계 지도","부록 6","net","wait"],["job","직업 탐색","부록 7","case","wait"]]]];
+
+const DAILY_Q=["오늘 가장 '나'처럼 느껴졌던 순간은 언제였어?","오늘 나를 웃게 한 작은 일은 뭐였어?","오늘 미룬 일이 있다면, 무엇이 나를 망설이게 했을까?","오늘 마음이 가장 편했던 곳은 어디였어?","오늘 누군가에게 하고 싶었던 말이 있었어?","오늘의 나에게 한 문장을 건넨다면?","오늘 새롭게 알게 된 나는?"];
+
+/* ---------- 상태와 저장 ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>dkey(new Date());
+const md=()=>{const d=new Date();return`${pad(d.getMonth()+1)}/${pad(d.getDate())}`};
+const LS="nadaum-v2";
+let S={values:{},cog:{},proust:{},tools:{},daily:{}};
+try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o)S=Object.assign(S,o)}catch(e){}
+let db=null,uid=null;
+const val=id=>{const b=V.find(v=>v.id===id);return Object.assign({},b,S.values[id]||{})};
+const cog=id=>{const b=C.find(v=>v.id===id);return Object.assign({},b,S.cog[id]||{})};
+const pq=i=>Object.assign({answer:"",reflection:"",clues:[]},PROUST_INIT[i]||{},(S.proust||{})[i]||{});
+function local(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+async function save(part,key){
+  local();
+  if(!db||!uid)return;
+  try{
+    if(part==="daily")await db.collection("data/users/"+uid+"/lists/daily").doc(key).set(S.daily[key]);
+    else await db.collection("data/users/"+uid).doc(part).set(S[part]);
+  }catch(e){$("#sync").textContent="저장이 늦어지고 있어요"}
+}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1800)}
+
+/* ---------- 라우팅 ---------- */
+const TABS=[["home","자화상","leaf"],["values","가치관","heart"],["traits","적성·성격","user"],["today","오늘","cal"],["tools","도구","book"]];
+let open={value:"agency",cog:"inductive"},sort="score",tTab="cog",pIdx=null,sampler=null,samplerReady=false;
+function route(){
+  const h=(location.hash||"#home").slice(1);
+  const v=["home","values","traits","today","tools","proust"].includes(h)?h:"home";
+  const tab=v==="proust"?"tools":v;
+  $("#tabs").innerHTML=TABS.map(t=>`<a href="#${t[0]}"${t[0]===tab?' aria-current="page"':""}>${I(t[2])}${t[1]}</a>`).join("");
+  ({home:vHome,values:vValues,traits:vTraits,today:vToday,tools:vTools,proust:vProust})[v]();
+  scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+/* ---------- 홈 ---------- */
+function weekDots(key){
+  const out=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const r=S.daily[dkey(d)];const a=r&&r[key];
+    out.push(i===0&&!a?"t":a==="yes"?"y":a==="some"?"h":a==="not"?"n":"")}
+  return out.map(c=>`<span class="dot ${c}"></span>`).join("");
+}
+function vHome(){
+  const top=V.map(v=>val(v.id)).sort((a,b)=>b.score-a.score).slice(0,4);
+  $("#view").innerHTML=`
+  <div class="tagline"><i>A Little Closer to Myself</i><span></span></div>
+  <section class="hero">
+    <span class="tag">탐색 중인 나의 자화상</span>
+    <h1>내 삶을 내가 정하고 나를 돌보는 사람</h1>
+    <p class="sub">지금까지의 경험으로 그려본 나</p>
+    <a href="#values" style="display:inline-block;margin-top:8px;font-size:14px;font-weight:500;color:var(--ink);text-underline-offset:4px">자화상 자세히 보기 →</a>
+    <svg class="art" viewBox="0 0 160 170" aria-hidden="true"><g stroke="#E8C26A" stroke-width="2" stroke-linecap="round"><path d="M112 8v10M138 18l-6 8M150 42h-10M86 18l6 8M80 42h10"/></g><circle cx="115" cy="42" r="16" fill="#F2D78F"/><path d="M60 140C70 110 82 80 100 52" stroke="#52725E" stroke-width="2.5" fill="none"/><g fill="#A8B7A2"><ellipse cx="80" cy="100" rx="13" ry="6" transform="rotate(-35 80 100)"/><ellipse cx="98" cy="86" rx="13" ry="6" transform="rotate(25 98 86)"/><ellipse cx="88" cy="72" rx="12" ry="5.5" transform="rotate(-45 88 72)"/><ellipse cx="104" cy="62" rx="11" ry="5" transform="rotate(30 104 62)"/><ellipse cx="70" cy="118" rx="12" ry="5.5" transform="rotate(20 70 118)"/></g><path d="M20 140l52-8 52 8v16l-52-8-52 8z" fill="#EADCC4"/><path d="M20 136c18-8 36-8 52 0v14c-16-8-34-8-52 0z" fill="#FFFDFA" stroke="#D9C7A6"/><path d="M72 136c16-8 34-8 52 0v14c-18-8-36-8-52 0z" fill="#FFFDFA" stroke="#D9C7A6"/><path d="M98 146v20l5-4 5 4v-18" fill="#B96A51"/></svg>
+  </section>
+  <div class="sec">${I("leaf")}<h2>나의 중심 가치</h2><small>자기평가 · 갈망 기준</small></div>
+  <div class="vgrid">${top.map(v=>`<button class="vcard" data-go="${v.id}">${I(v.ic)}<span><b>${esc(v.name)}<em>${v.score}</em></b><span>${esc(v.short)}</span></span></button>`).join("")}</div>
+  <div class="sec">${I("leaf")}<h2>커리어 특성 나침반</h2></div>
+  <a href="#traits" class="card compass" id="toCompass">${compassSVG()}
+    <div class="tags"><span class="tag" style="background:var(--sage)"><b>탐구성</b> · 단서가 많아요</span><span class="tag"><b>유연성</b> · 함께 나타나요</span><span class="tag" style="background:#F0EBE2">대담성·안정성 · 탐색 중</span></div></a>
+  <a href="#values" class="card quote"><span style="font-size:30px;line-height:.6;color:var(--terra);padding-top:10px">“</span><q>내 뜻과 타인의 기대 사이</q>${I("right")}</a>
+  <div class="sec">${I("cal")}<h2>지난 7일, 나다웠던 날들</h2></div>
+  <div class="dots"><span>에이전시</span>${weekDots("agency")}<span>유데모니아</span>${weekDots("eudemonia")}</div>
+  <a href="#today" class="btn" style="margin-top:20px">${I("book")}오늘의 나 돌아보기</a>`;
+  $("#toCompass").onclick=()=>{tTab="compass"};
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{open.value=b.dataset.go;location.hash="values"});
+}
+function compassSVG(){
+  const cx=159,cy=122,R=86,ang={N:-90,E:0,S:90,W:180};
+  const pts=K.map(k=>{const a=ang[k[0]]*Math.PI/180;return[cx+R*k[2]*Math.cos(a),cy+R*k[2]*Math.sin(a)]});
+  return`<svg viewBox="0 0 318 236" role="img" aria-label="커리어 특성 나침반: 서쪽 탐구성이 가장 강하고 동쪽 유연성이 함께 나타나며, 북쪽 대담성과 남쪽 안정성은 탐색 중"><g fill="#A8B7A2"><ellipse cx="44" cy="150" rx="15" ry="6" transform="rotate(-60 44 150)"/><ellipse cx="38" cy="176" rx="15" ry="6" transform="rotate(-30 38 176)"/><ellipse cx="274" cy="150" rx="15" ry="6" transform="rotate(60 274 150)"/><ellipse cx="280" cy="176" rx="15" ry="6" transform="rotate(30 280 176)"/></g><circle cx="159" cy="122" r="94" fill="#FFFDFA" stroke="#263D52" stroke-width="2"/><circle cx="159" cy="122" r="86" fill="#FAF9F6"/><circle cx="159" cy="122" r="57" fill="none" stroke="#E9E1D4" stroke-dasharray="3 4"/><circle cx="159" cy="122" r="29" fill="none" stroke="#E9E1D4" stroke-dasharray="3 4"/><line x1="73" y1="122" x2="245" y2="122" stroke="#E9E1D4"/><line x1="159" y1="36" x2="159" y2="208" stroke="#E9E1D4"/><polygon points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="#A8B7A2" fill-opacity=".55" stroke="#52725E" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i<2?6:4.5}" fill="${i<2?"#B96A51":"#52725E"}" stroke="#FFFDFA" stroke-width="2"/>`).join("")}<circle cx="159" cy="22" r="6" fill="none" stroke="#263D52" stroke-width="2"/><g font-size="13" fill="#263D52" text-anchor="middle" font-family="Pretendard, Noto Sans KR"><text x="159" y="52">북 · 대담성</text><text x="159" y="200">남 · 안정성</text><text x="98" y="146" font-weight="700">서</text><text x="220" y="146" font-weight="700">동</text></g></svg>`;
+}
+
+/* ---------- 가치관 ---------- */
+function cells(kind,n,id){return`<div class="cells ${kind}" role="group" aria-label="${kind==="d"?"갈망":"실현"} 점수">${[1,2,3,4,5,6,7].map(i=>`<button data-k="${kind}" data-n="${i}" class="${n&&i<=n?"on":""}" aria-label="${i}점"><span></span></button>`).join("")}</div>`}
+let draft=null;
+function vValues(){
+  const list=V.map(v=>val(v.id)).sort(sort==="score"?(a,b)=>b.score-a.score:(a,b)=>a.name.localeCompare(b.name,"ko"));
+  $("#view").innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h1>나의 가치관</h1>
+  <div class="seg"><button aria-pressed="${sort==="score"}" data-s="score">점수순</button><button aria-pressed="${sort==="name"}" data-s="name">이름순</button></div></div>
+  <p class="sub">중요함과 실천은 다를 수 있어요. 둘 다 괜찮아요.</p>
+  <div class="vlist">${list.map(v=>v.id===open.value?vOpen(v):`<div class="card vrow"><button class="vhead" data-open="${v.id}">${I(v.ic)}<span class="nm" style="width:118px;font-size:15px;white-space:nowrap">${esc(v.name)}</span><span class="ds">${esc(v.short)}</span><span class="sc">${v.score}</span>${I("down")}</button></div>`).join("")}</div>`;
+  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{sort=b.dataset.s;vValues()});
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{open.value=open.value===b.dataset.open?null:b.dataset.open;draft=null;vValues();const o=$(".vrow.open");if(o)o.scrollIntoView({block:"start"})});
+  const o=$(".vrow.open");if(!o)return;
+  o.querySelectorAll(".cells button").forEach(b=>b.onclick=()=>{draft[b.dataset.k==="d"?"score":"practice"]=+b.dataset.n;paintCells()});
+  $("#vr").oninput=e=>draft.reason=e.target.value;$("#vc").oninput=e=>draft.counter=e.target.value;
+  $("#vsave").onclick=()=>{const v=val(open.value),ch=draft.score!==v.score||draft.practice!==v.practice;
+    S.values[v.id]=Object.assign({},S.values[v.id],{score:draft.score,practice:draft.practice,reason:draft.reason,counter:draft.counter,history:ch?v.history.concat([{score:draft.score,practice:draft.practice,note:"직접 고침",date:md()}]):v.history});
+    save("values");toast("이대로 간직했어요");vValues()};
+  $("#vai").onclick=()=>openChat({kind:"value",id:open.value});
+}
+function vOpen(v){
+  if(!draft||draft.id!==v.id)draft={id:v.id,score:v.score,practice:v.practice,reason:v.reason,counter:v.counter};
+  const h=v.history,first=h[0],last=h[h.length-1];
+  return`<div class="card vrow open"><button class="vhead" data-open="${v.id}" aria-expanded="true">${I(v.ic,"ic")}<span style="flex:1;display:flex;flex-direction:column"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="nm" style="font-size:20px">${esc(v.name)}</span><span class="tag" style="background:var(--card);border:1px solid var(--line);font-size:11px;padding:2px 8px">나의 자기평가</span></span><span class="ds">${esc(v.desc)}</span></span>${I("up")}</button>
+  <div class="vbody">
+    <div class="meter"><span>얼마나 바라나요 · 갈망</span><em id="dn">${draft.score} <small>/ 7</small></em></div>${cells("d",draft.score)}
+    <div class="meter" style="margin-top:12px"><span>요즘 얼마나 살아내나요 · 실현</span><em id="pn">${draft.practice??"?"} <small>/ 7</small></em></div>${cells("p",draft.practice)}
+    ${draft.practice==null?`<p class="sub" style="margin-top:4px">아직 실현 점수가 없어요. 칸을 누르거나 AI와 들여다보며 정해 보세요.</p>`:""}
+    <label class="lbl" for="vr">${I("leaf")}왜 이만큼 바라게 되었을까?</label><textarea id="vr" rows="2">${esc(draft.reason)}</textarea>
+    <label class="lbl" for="vc">${I("chat")}그럼에도 망설여지는 마음 · 반대 성향</label><textarea id="vc" rows="2">${esc(draft.counter)}</textarea>
+    <div class="path">${I("redo")}<b>마음이 지나온 길</b><b>${first.score} → ${last.score}</b><span style="margin-left:auto;font-size:12px">${esc(first.date||"")} → ${esc(last.date||"")}</span></div>
+    ${v.evidence&&v.evidence.length?`<div style="font-size:14px;font-weight:600">도구에서 담은 근거 ${v.evidence.length}개</div><ul class="ev">${v.evidence.slice(-3).map(e=>`<li>${esc(e.from)} · "${esc(e.quote)}"</li>`).join("")}</ul>`:""}
+    <div class="row2"><button class="btn" id="vai">${I("spark")}AI와 함께 들여다보기</button><button class="icbtn" id="vsave" aria-label="이대로 간직하기">${I("mark")}</button></div>
+  </div></div>`;
+}
+function paintCells(){
+  document.querySelectorAll(".cells.d button").forEach(b=>b.classList.toggle("on",+b.dataset.n<=draft.score));
+  document.querySelectorAll(".cells.p button").forEach(b=>b.classList.toggle("on",draft.practice!=null&&+b.dataset.n<=draft.practice));
+  $("#dn").firstChild.nodeValue=draft.score+" ";$("#pn").firstChild.nodeValue=(draft.practice??"?")+" ";
+}
+
+/* ---------- 적성·성격 ---------- */
+let cdraft=null;
+function vTraits(){
+  $("#view").innerHTML=`<h1>나의 적성·성격</h1><p class="sub">타고난 결과 지금의 나를 함께 살펴봐요.</p>
+  <div class="seg" style="margin-top:14px"><button aria-pressed="${tTab==="cog"}" data-t="cog">인지 영역 8</button><button aria-pressed="${tTab==="compass"}" data-t="compass">나침반 4</button></div>
+  <div id="tbody"></div>`;
+  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tTab=b.dataset.t;vTraits()});
+  if(tTab==="compass"){
+    $("#tbody").innerHTML=`<div class="card compass" style="margin-top:14px">${compassSVG()}</div>${K.map(k=>`<div class="card dir" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${esc(k[1])}</h3><span class="cert${k[2]>.6?" h":""}">${esc(k[3])}</span></div><div class="bar"><i style="width:${k[2]*100}%"></i></div><p style="margin:0;font-size:15px">${esc(k[4])}</p><p class="sub">${esc(k[5])}</p></div>`).join("")}<p class="sub" style="margin-top:12px">나침반의 AI 측정은 360도 피드백 같은 도구 기록이 쌓이면 열 계획이에요.</p>`;
+    return;
+  }
+  const list=C.map(c=>cog(c.id));
+  $("#tbody").innerHTML=`<div class="vlist">${list.map(c=>c.id===open.cog?cOpen(c):`<div class="card vrow"><button class="vhead" data-c="${c.id}">${I(c.ic)}<span class="nm" style="flex:1">${esc(c.name)}</span><span class="ds" style="flex:none">${esc(c.selected||"보류")}</span><span class="cert${c.cert==="높음"?" h":""}">${esc(c.cert)}</span></button></div>`).join("")}</div>`;
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{open.cog=open.cog===b.dataset.c?null:b.dataset.c;cdraft=null;vTraits()});
+  const o=$(".vrow.open");if(!o)return;
+  o.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{cdraft.selected=b.dataset.o;o.querySelectorAll(".tile").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  o.querySelectorAll(".pills button").forEach(b=>b.onclick=()=>{cdraft.cert=b.dataset.p;o.querySelectorAll(".pills button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("#ce").oninput=e=>cdraft.evidence=e.target.value;
+  $("#csave").onclick=()=>{const c=cog(open.cog);S.cog[c.id]=Object.assign({},S.cog[c.id],{selected:cdraft.selected,cert:cdraft.cert,evidence:cdraft.evidence,history:(c.history||[]).concat([{selected:cdraft.selected,cert:cdraft.cert,note:"직접 고침",date:md()}])});save("cog");toast("이대로 간직했어요");vTraits()};
+  $("#cai").onclick=()=>openChat({kind:"cog",id:open.cog});
+}
+function cOpen(c){
+  if(!cdraft||cdraft.id!==c.id)cdraft={id:c.id,selected:c.selected,cert:c.cert,evidence:c.evidence};
+  return`<div class="card vrow open"><button class="vhead" data-c="${c.id}" aria-expanded="true">${I(c.ic,"ic")}<span style="flex:1;display:flex;flex-direction:column"><span class="nm" style="font-size:20px">${esc(c.name)}</span><span class="ds">${esc(c.q)}</span></span>${I("up")}</button>
+  <div class="vbody"><div class="lbl" style="font-weight:700;margin-top:0">가장 나와 닮은 모습은?</div>
+  <div class="tiles">${c.opts.map(o=>`<button class="tile" data-o="${esc(o[0])}" aria-pressed="${cdraft.selected===o[0]}">${I(o[1])}${esc(o[0])}</button>`).join("")}</div>
+  <div class="lbl" style="font-weight:700">얼마나 확신하나요? · 확실성</div>
+  <div class="pills">${["높음","낮음","미정"].map(p=>`<button data-p="${p}" aria-pressed="${cdraft.cert===p}">${p}</button>`).join("")}</div>
+  <label class="lbl" for="ce">${I("leaf")}그렇게 느꼈던 장면</label><textarea id="ce" rows="2">${esc(cdraft.evidence)}</textarea>
+  <div class="row2"><button class="btn" id="cai">${I("spark")}AI와 함께 들여다보기</button><button class="icbtn" id="csave" aria-label="이대로 간직하기">${I("mark")}</button></div></div></div>`;
+}
+
+/* ---------- 오늘 ---------- */
+function vToday(){
+  const k=today(),r=Object.assign({agency:null,agencyNote:"",eudemonia:null,eudNote:"",daily:""},S.daily[k]||{});
+  const qi=new Date().getDate()%DAILY_Q.length,done=["agency","eudemonia"].filter(x=>r[x]).length+(r.daily?1:0);
+  const d=new Date(),wd="일월화수목금토"[d.getDay()];
+  const choice=(key)=>[["yes","있었어","<circle cx='12' cy='12' r='8' fill='#52725E' stroke='none'/>"],["some","조금","<circle cx='12' cy='12' r='8' stroke='#52725E' stroke-width='2'/><path d='M12 4a8 8 0 0 1 0 16z' fill='#52725E' stroke='none'/>"],["not","아직이야","<circle cx='12' cy='12' r='8' stroke='#B96A51' stroke-width='2'/>"]].map(c=>`<button data-q="${key}" data-v="${c[0]}" aria-pressed="${r[key]===c[0]}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${c[2]}</svg>${c[1]}</button>`).join("");
+  $("#view").innerHTML=`<div style="position:relative"><h1>오늘의 나</h1><p class="sub">${d.getMonth()+1}월 ${d.getDate()}일 ${wd}요일 · 1분이면 충분해요</p>
+  <svg style="position:absolute;right:0;top:-6px" width="74" height="64" viewBox="0 0 74 64" aria-hidden="true"><circle cx="52" cy="22" r="12" fill="#F2D78F"/><path d="M14 60C20 44 30 30 44 20" stroke="#52725E" stroke-width="2" fill="none"/><g fill="#A8B7A2"><ellipse cx="24" cy="44" rx="9" ry="4" transform="rotate(-35 24 44)"/><ellipse cx="34" cy="34" rx="9" ry="4" transform="rotate(25 34 34)"/></g></svg></div>
+  <div class="prog"><div><i style="width:${done/3*100}%"></i></div>${done} / 3</div>
+  <div class="card q${!r.agency?" on":""}"><span class="k">${I("compass")}에이전시 · 중심 가치</span><div class="t">오늘, 누군가의 기대가 아니라 내 마음이 고른 순간이 있었어?</div><div class="ans">${choice("agency")}</div>
+  <label class="lbl" for="an">그 순간을 한 줄로 남겨 볼까?</label><input type="text" id="an" value="${esc(r.agencyNote)}" placeholder="예: 회의에서 내 의견을 먼저 말했다"></div>
+  <div class="card q${r.agency&&!r.eudemonia?" on":""}"><span class="k">${I("heart")}유데모니아 · 중심 가치</span><div class="t">오늘 나를 위해 잘 먹고, 쉬고, 즐긴 시간이 있었어?</div><div class="ans">${choice("eudemonia")}</div>
+  <label class="lbl" for="en">나를 돌본 작은 장면</label><input type="text" id="en" value="${esc(r.eudNote)}" placeholder="예: 햇살 아래 걷기, 좋아하는 카페에서 한 잔"></div>
+  <div class="card q daily"><span class="k" style="color:var(--ttext)">${I("spark")}오늘의 질문 · 매일 바뀌어요</span><div class="t">${esc(DAILY_Q[qi])}</div><textarea id="dq" rows="3" placeholder="떠오르는 대로 적어 보세요" aria-label="오늘의 질문에 대한 답">${esc(r.daily)}</textarea></div>
+  <div class="sec">${I("cal")}<h2>지난 7일, 내가 걸어온 리듬</h2></div>
+  <div class="dots"><span>에이전시</span>${weekDots("agency")}<span>유데모니아</span>${weekDots("eudemonia")}</div>
+  <p class="sub" style="font-size:12px">● 있었어 · 반원 조금 · ○ 아직이야 · 점선 오늘</p>
+  <button class="btn" id="tsave" style="margin-top:16px">${I("mark")}오늘의 나 간직하기</button>`;
+  document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{r[b.dataset.q]=b.dataset.v;document.querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("#tsave").onclick=()=>{r.agencyNote=$("#an").value;r.eudNote=$("#en").value;r.daily=$("#dq").value;r.question=DAILY_Q[qi];S.daily[k]=r;save("daily",k);toast("오늘의 나를 간직했어요");vToday()};
+}
+
+/* ---------- 도구 ---------- */
+function toolState(t){
+  if(t[0]==="proust"){const n=PROUST.filter((_,i)=>pq(i).answer).length;return n>=PROUST.length?["다 했어요","pill done"]:[n?"이어서":"시작","pill"]}
+  if(t[4]==="ext")return S.tools[t[0]]?["기록됨","pill done"]:["기록","pill rec"];
+  return["노션 작성 대기","pill off"];
+}
+function vTools(){
+  const all=TOOLS.flatMap(g=>g[3]),started=all.filter(t=>t[0]==="proust"?PROUST.some((_,i)=>pq(i).answer):S.tools[t[0]]).length;
+  const n=PROUST.filter((_,i)=>pq(i).answer).length;
+  $("#view").innerHTML=`<h1>나를 더 알아가는 도구</h1><p class="sub">하나씩 해 볼수록 자화상이 또렷해져요</p>
+  <div class="card ring"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#E9E1D4" stroke-width="5"/><circle cx="20" cy="20" r="16" fill="none" stroke="#B96A51" stroke-width="5" stroke-dasharray="${started/10*100.5} 101" transform="rotate(-90 20 20)" stroke-linecap="round"/></svg><span><b>10개 중 ${started}개를 시작했어요</b><span class="sub" style="display:block;margin:0">프루스트 설문 ${n}/17 답함</span></span></div>
+  ${TOOLS.map(g=>`<div class="sec">${I(g[2])}<h2>${g[0]} · ${g[1]}</h2></div><div class="card tgroup">${g[3].map(t=>{const st=toolState(t);return`<button class="trow" data-tool="${t[0]}" ${t[4]==="wait"?'aria-disabled="true"':""}>${I(t[3])}<span class="nm"><span style="font-weight:${t[0]==="proust"?700:400}">${esc(t[1])}</span><small>${esc(t[2]||"앱에서 진행")}${t[0]==="proust"?` · ${n}/17 답함`:""}</small></span><span class="${st[1]}">${st[0]}</span></button>`}).join("")}</div>`).join("")}
+  <p class="sub" style="margin-top:14px">'노션 작성 대기' 도구는 노션 페이지에 단계와 질문을 적어 주시면 열려요.</p>`;
+  document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{
+    const t=all.find(x=>x[0]===b.dataset.tool);
+    if(t[0]==="proust"){pIdx=null;location.hash="proust"}
+    else if(t[4]==="ext")openRecord(t);
+    else toast("노션에 이 도구의 단계를 적으면 열려요");
+  });
+}
+function openRecord(t){
+  const r=Object.assign({result:"",date:today(),yes:"",no:""},S.tools[t[0]]||{});
+  $("#sheetT").textContent=t[1]+" 결과 기록";
+  $("#sheetBody").innerHTML=`<div class="form">
+  <p class="sub" style="margin-top:0">검사는 공식 사이트에서 하고, 결과와 느낀 점만 여기 남겨요.</p>
+  <label class="lbl" for="r1">결과 (유형·점수)</label><input type="text" id="r1" value="${esc(r.result)}" placeholder="${t[0]==="mbti"?"예: ENFP":t[0]==="rheti"?"예: 7번 유형, 날개 6":"예: 가장 많이 받은 피드백 3가지"}">
+  <label class="lbl" for="r2">검사한 날</label><input type="text" id="r2" value="${esc(r.date)}">
+  <label class="lbl" for="r3">'맞아, 이게 나야' 싶은 부분과 그걸 보여 주는 최근 장면</label><textarea id="r3" rows="3">${esc(r.yes)}</textarea>
+  <label class="lbl" for="r4">'이건 내가 아닌데' 싶은 부분, 왜 그렇게 느껴져?</label><textarea id="r4" rows="3">${esc(r.no)}</textarea>
+  <button class="btn" id="rsave" style="margin-top:16px">${I("mark")}기록 간직하기</button></div>`;
+  $("#sheet").hidden=false;
+  $("#rsave").onclick=()=>{S.tools[t[0]]={result:$("#r1").value,date:$("#r2").value,yes:$("#r3").value,no:$("#r4").value};save("tools");closeSheet();toast("기록했어요");vTools()};
+}
+
+/* ---------- 프루스트 설문 ---------- */
+let pAI=null;
+function vProust(){
+  if(pIdx==null){pIdx=PROUST.findIndex((_,i)=>!pq(i).answer);if(pIdx<0)pIdx=0}
+  const q=pq(pIdx),prevI=[...Array(pIdx).keys()].reverse().find(i=>pq(i).answer);
+  const prev=prevI!=null?pq(prevI):null;
+  if(!pAI||pAI.i!==pIdx)pAI={i:pIdx,followUp:"",fa:q.followAnswer||"",reflection:q.reflection||"",clues:(q.clues||[]).map(c=>Object.assign({},c)),busy:false};
+  $("#view").innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between"><a href="#tools" style="display:flex;align-items:center;gap:8px;min-height:48px;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none">${I("back")}도구</a><span>${pIdx+1} / ${PROUST.length}</span></div>
+  <div class="prog" style="margin-top:4px"><div><i style="width:${(pIdx+1)/PROUST.length*100}%"></i></div></div>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:12px">${I("book")}<h1 style="font-size:24px">프루스트 설문</h1></div>
+  ${prev?`<details class="card prev"><summary style="cursor:pointer;list-style:none;display:flex;flex-direction:column"><b style="font-size:14px">지난 답 · ${esc(PROUST[prevI])}</b><span class="sub" style="margin:2px 0 0">${esc(prev.answer.slice(0,40))}${prev.answer.length>40?"…":""}</span></summary><p style="margin:10px 0 0;font-size:15px">${esc(prev.answer)}</p></details>`:""}
+  <div class="card" style="padding:18px 16px 14px;margin-top:12px">
+    <span style="font-weight:700;color:var(--terra)">질문 ${pIdx+1}</span>
+    <div style="font-size:23px;font-weight:700;line-height:1.35;margin:6px 0">${esc(PROUST[pIdx])}</div>
+    <p class="sub">정답은 없어요. 장면 하나부터 떠올려 보세요.</p>
+    <label class="lbl" for="pa" style="font-weight:500">나의 답</label><textarea id="pa" rows="4">${esc(q.answer)}</textarea>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:8px"><button class="btn line" id="pai" style="flex:1;min-height:48px">${I("spark")}AI와 들여다보기</button><span style="font-size:14px;color:var(--muted)">천천히 적어도 괜찮아요</span></div>
+  </div>
+  <div id="paibox"></div>
+  <div class="row2" style="margin-top:16px"><button class="btn line" id="plater" style="flex:1">나중에 답할래요</button><button class="btn" id="pnext" style="flex:1.2">다음 질문${I("right")}</button></div>
+  ${pIdx>0?`<button class="btn text" id="pprev">← 이전 질문</button>`:""}`;
+  paintAI();
+  $("#pai").onclick=askProust;
+  $("#plater").onclick=()=>{pIdx=(pIdx+1)%PROUST.length;pAI=null;vProust()};
+  $("#pnext").onclick=()=>{saveProust();pIdx=(pIdx+1)%PROUST.length;pAI=null;vProust()};
+  if($("#pprev"))$("#pprev").onclick=()=>{saveProust();pIdx--;pAI=null;vProust()};
+}
+function paintAI(){
+  const b=$("#paibox");if(!b)return;
+  if(!pAI.followUp&&!pAI.reflection&&!pAI.busy){b.innerHTML="";return}
+  if(pAI.busy){b.innerHTML=`<div class="ai"><div class="h">${I("chat")}한 걸음 더 · AI의 제안</div><p style="margin:6px 0 0">생각하는 중…</p></div>`;return}
+  b.innerHTML=`<div class="ai"><div class="h">${I("chat")}한 걸음 더 · AI의 제안</div>
+  ${pAI.followUp?`<p style="margin:6px 0 8px;font-size:15px">${esc(pAI.followUp)}</p><textarea id="pfa" rows="2" placeholder="떠오르면 적어 보세요 (선택)" aria-label="한 걸음 더 질문에 대한 답">${esc(pAI.fa)}</textarea>`:""}
+  ${pAI.reflection?`<label class="lbl" for="pre" style="font-weight:700">네 말을 모아 보면… 맞아? 고쳐도 돼요</label><textarea id="pre" rows="2">${esc(pAI.reflection)}</textarea>`:""}
+  ${pAI.clues.length?`<div class="lbl" style="font-weight:700">AI가 찾은 단서 · 눌러서 근거로 담기</div><div class="tags">${pAI.clues.map((c,i)=>`<button class="clue" data-cl="${i}" aria-pressed="${!!c.ok}" title="${esc(c.quote)}">${c.ok?"✓ ":"+ "}${esc((V.find(v=>v.id===c.id)||{}).name||c.id)}</button>`).join("")}</div>`:""}</div>`;
+  if($("#pfa"))$("#pfa").oninput=e=>pAI.fa=e.target.value;
+  if($("#pre"))$("#pre").oninput=e=>pAI.reflection=e.target.value;
+  b.querySelectorAll("[data-cl]").forEach(x=>x.onclick=()=>{const c=pAI.clues[+x.dataset.cl];c.ok=!c.ok;paintAI()});
+}
+async function askProust(){
+  const ans=$("#pa").value.trim();
+  if(!ans){toast("먼저 떠오르는 대로 적어 보세요");return}
+  if(!sampler){toast(samplerReady?"이 화면에서는 AI를 부를 수 없어요":"AI를 불러오는 중이에요. 잠시 후 다시 눌러 주세요");return}
+  pAI.busy=true;paintAI();
+  const names=V.map(v=>`${v.id}=${v.name}(${v.desc})`).join(", ");
+  const prompt=`너는 사용자가 스스로를 알아가도록 돕는 다정한 자기탐구 코치야. 수지 웰치의 15가지 가치관 틀을 쓴다: ${names}.
+프루스트 설문 질문: "${PROUST[pIdx]}"
+사용자의 답: """${ans}"""
+${pAI.fa?`한 걸음 더 질문에 대한 답: """${pAI.fa}"""`:""}
+할 일:
+1) followUp: 답을 더 깊이 들여다보게 하는 질문 하나. 짧고 다정한 반말. 답이 추상적이면 장면을, 감정이 없으면 마음의 온도를, 아니면 '정말 내가 바라는 걸까'를 묻는다.${pAI.fa?" 이미 한 번 더 답했으니 followUp은 빈 문자열로 둔다.":""}
+2) reflection: 사용자의 말로 한두 문장 요약. 사용자가 말하지 않은 것을 추측하지 않는다.
+3) clues: 답에서 보이는 가치관 단서 1~3개. 각 단서에 근거가 된 사용자의 말을 짧게 인용한다.
+JSON만 출력: {"followUp":"...","reflection":"...","clues":[{"id":"agency","quote":"..."}]}`;
+  try{
+    const r=await sampler(prompt,{cache:false});
+    const m=r.text.match(/\{[\s\S]*\}/);const o=JSON.parse(m?m[0]:r.text);
+    pAI.followUp=o.followUp||"";pAI.reflection=o.reflection||"";
+    pAI.clues=(o.clues||[]).filter(c=>V.some(v=>v.id===c.id)).slice(0,3).map(c=>({id:c.id,quote:String(c.quote||"").slice(0,80),ok:false}));
+  }catch(e){toast(e&&e.code==="rate_limited"?"요청이 많아요. 잠시 후 다시 눌러 주세요":"AI 응답을 받지 못했어요")}
+  pAI.busy=false;paintAI();
+}
+function saveProust(){
+  const ans=$("#pa").value;if(!ans.trim()&&!pq(pIdx).answer)return;
+  const ok=pAI.clues.filter(c=>c.ok);
+  S.proust[pIdx]={answer:ans,followUp:pAI.followUp,followAnswer:pAI.fa,reflection:pAI.reflection,clues:pAI.clues,date:md()};
+  ok.forEach(c=>{const v=val(c.id),ev=(v.evidence||[]).filter(e=>e.from!==`프루스트 ${pIdx+1}`);ev.push({from:`프루스트 ${pIdx+1}`,quote:c.quote,date:md()});S.values[c.id]=Object.assign({},S.values[c.id],{evidence:ev})});
+  save("proust");if(ok.length)save("values");
+}
+
+/* ---------- AI 측정 대화 ---------- */
+let chat=null;
+function guide(t){
+  if(t.kind==="value"){const v=val(t.id);return`너는 사용자가 스스로 가치관을 정의하도록 돕는 자기탐구 코치야. 수지 웰치 '어떻게 나를 만들 것인가'의 15가지 가치관 틀을 쓴다.
+탐구할 항목: ${v.name} — ${v.desc}
+시작 질문: ${v.opening}
+포기 테스트: ${v.tradeoff}
+이전 갈망 점수: ${v.score}점 / 이전 실현 점수: ${v.practice??"없음"} / 이전 이유: ${v.reason}
+${(v.evidence||[]).length?"도구에서 담은 근거: "+v.evidence.map(e=>e.from+' "'+e.quote+'"').join(" / "):""}
+규칙: 질문은 한 번에 하나, 짧고 다정한 반말. 답을 평가하거나 훈계하지 않는다.
+1) 시작 질문으로 실제 장면 하나를 끌어낸다. 2) 파고드는 질문은 최대 2개(감정, 반복 여부, 바라는 것 vs 이미 하는 것, 남의 기대 vs 내 욕구). 3) 포기 테스트를 묻는다. 4) "요즘 이 가치를 얼마나 살아내고 있어?"를 묻는다.
+5) 그다음 한두 문장 요약 뒤, 맨 끝에 \`\`\`json 블록 하나로 {"score":1~7,"practice":1~7,"reason":"2~3문장","counterTendency":"...","certainty":"높음|낮음|미정","openQuestion":"..."}를 출력한다. 점수는 제안일 뿐 확정하지 않는다.
+갈망 점수: 1=없어도 아무렇지 않음, 4=조건 맞으면 포기 가능, 7=어떤 대가로도 포기 어려움. 포기 테스트 답이 가장 중요한 근거. 실현 점수: 요즘 일상에서 이 가치가 채워지는 정도.
+확실성: 높음=서로 다른 사례 2개 이상 일관 / 낮음=사례 1개 또는 엇갈림 / 미정=사례 없음. 이전 점수와 다르면 차이를 짚되 단정하지 않는다. 힘든 감정이 크게 드러나면 탐구를 멈추고 안부를 먼저 묻는다.`}
+  const c=cog(t.id);return`너는 사용자가 스스로 적성을 정의하도록 돕는 자기탐구 코치야. 수지 웰치의 8가지 인지 영역 틀을 쓴다.
+탐구할 영역: ${c.name} — ${c.q}
+고를 수 있는 유형: ${c.opts.map(o=>o[0]).join(", ")}
+구분 질문: ${c.disc}
+지금 기록: ${c.selected||"보류"} (확실성 ${c.cert}) / 근거: ${c.evidence}
+규칙: 질문은 한 번에 하나, 짧고 다정한 반말. 1) 이 영역이 드러난 실제 경험 하나를 묻는다. 2) 파고드는 질문 최대 2개. 3) 구분 질문을 묻는다.
+4) 요약 뒤 맨 끝에 \`\`\`json 블록 하나로 {"selectedType":"위 유형 중 하나 그대로","certainty":"높음|낮음|미정","reason":"2~3문장","openQuestion":"..."}를 출력한다. 제안일 뿐 확정하지 않는다. 직관이 먼저 오는 것과 그 직관이 정확한 것은 구분한다.`;
+}
+function bubble(cls,text){const d=document.createElement("div");d.className="m "+cls;d.textContent=text;$("#msgs").append(d);$("#msgs").scrollTop=1e9;return d}
+function openChat(t){
+  const name=t.kind==="value"?val(t.id).name:cog(t.id).name;
+  chat={t,msgs:[],busy:false};
+  $("#sheetT").textContent="AI와 함께 들여다보기 · "+name;
+  $("#sheetBody").innerHTML=`<div class="msgs" id="msgs" aria-live="polite"></div><form class="compose" id="cf"><textarea id="ci" placeholder="떠오르는 장면을 편하게 적어 주세요" aria-label="답변"></textarea><button class="btn" id="cs">보내기</button></form>`;
+  $("#sheet").hidden=false;
+  $("#cf").onsubmit=e=>{e.preventDefault();const v=$("#ci").value.trim();if(!v)return;$("#ci").value="";turn(v)};
+  $("#ci").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("#cf").requestSubmit()}};
+  if(!sampler){bubble("ai",samplerReady?"이 화면에서는 AI를 부를 수 없어요. claude.ai에서 열어 주세요.":"AI를 불러오는 중이에요. 잠시 후 다시 열어 주세요.");return}
+  turn("시작해 줘.",true);
+}
+async function turn(text,first){
+  if(!chat||chat.busy)return;chat.busy=true;$("#cs").disabled=true;
+  if(!first)bubble("me",text);
+  chat.msgs.push({role:"user",content:text});
+  const n=chat.msgs.filter(m=>m.role==="user").length-1;
+  const input=chat.msgs.map((m,i)=>i===0?{role:"user",content:guide(chat.t)+"\n\n"+m.content}:m);
+  if(n>=6)input[input.length-1]={role:"user",content:text+"\n\n(이제 질문을 멈추고 요약과 json 블록을 출력해.)"};
+  const b=bubble("ai","생각하는 중…");
+  try{
+    const r=await sampler(input,{cache:false,onText:({text})=>{b.textContent=text.replace(/```json[\s\S]*$/,"").trim()||"생각하는 중…";$("#msgs").scrollTop=1e9}});
+    chat.msgs.push({role:"assistant",content:r.text});
+    b.textContent=r.text.replace(/```json[\s\S]*?(```|$)/,"").trim();
+    const m=r.text.match(/```json\s*([\s\S]*?)```/);
+    if(m){try{proposal(JSON.parse(m[1]))}catch(e){bubble("ai","제안을 읽지 못했어요. '제안 다시 보여줘'라고 보내 주세요.")}}
+  }catch(e){b.textContent=e&&e.code==="rate_limited"?"요청이 많아요. 잠시 후 다시 보내 주세요.":e&&e.code==="not_granted"?"AI 사용이 허용되지 않았어요.":"AI 응답을 받지 못했어요. 다시 보내 주세요.";chat.msgs.pop()}
+  if(chat){chat.busy=false;$("#cs").disabled=false}
+}
+function proposal(p){
+  const t=chat.t,d=document.createElement("div");d.className="prop";
+  if(t.kind==="value"){
+    const v=val(t.id),s=Math.min(7,Math.max(1,Math.round(+p.score||v.score))),pr=p.practice?Math.min(7,Math.max(1,Math.round(+p.practice))):v.practice;
+    let fs=s,fp=pr;
+    d.innerHTML=`<b>AI의 제안</b> <span class="sub">· 확정은 내가 해요</span>
+    <div class="meter"><span>갈망</span><em id="ps">${s} <small>/ 7 · 이전 ${v.score}</small></em></div>${cells("d",s)}
+    <div class="meter" style="margin-top:10px"><span>실현</span><em id="pp">${pr??"?"} <small>/ 7</small></em></div>${cells("p",pr)}
+    <p style="font-size:14px;margin:10px 0 4px"><b>이유</b> ${esc(p.reason)}</p><p style="font-size:14px;margin:0 0 4px"><b>반대 성향</b> ${esc(p.counterTendency)}</p><p class="sub">확실성 ${esc(p.certainty)} · 남은 질문: ${esc(p.openQuestion)}</p>
+    <div class="row2"><button class="btn line" id="pm" style="flex:1">대화 더 하기</button><button class="btn" id="pok" style="flex:1.3">이 점수로 간직하기</button></div>`;
+    $("#msgs").append(d);$("#msgs").scrollTop=1e9;
+    d.querySelectorAll(".cells button").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(b.dataset.k==="d")fs=n;else fp=n;
+      d.querySelectorAll(".cells.d button").forEach(x=>x.classList.toggle("on",+x.dataset.n<=fs));d.querySelectorAll(".cells.p button").forEach(x=>x.classList.toggle("on",fp!=null&&+x.dataset.n<=fp));
+      d.querySelector("#ps").firstChild.nodeValue=fs+" ";d.querySelector("#pp").firstChild.nodeValue=(fp??"?")+" "});
+    d.querySelector("#pok").onclick=()=>{
+      S.values[v.id]=Object.assign({},S.values[v.id],{score:fs,practice:fp,reason:p.reason||v.reason,counter:p.counterTendency||v.counter,certainty:p.certainty||"",history:v.history.concat([{score:fs,practice:fp,note:fs===s&&fp===pr?"AI와 들여다본 뒤 확정":`AI 제안 ${s}점 → 직접 ${fs}점`,date:md()}])});
+      save("values");closeSheet();draft=null;toast("이 점수로 간직했어요");route()};
+  }else{
+    const c=cog(t.id),sel=c.opts.some(o=>o[0]===p.selectedType)?p.selectedType:c.selected;
+    d.innerHTML=`<b>AI의 제안</b> <span class="sub">· 확정은 내가 해요</span><p style="font-size:18px;font-weight:700;margin:8px 0">${esc(sel||"보류")} <span class="cert${p.certainty==="높음"?" h":""}">${esc(p.certainty)}</span></p>
+    <p style="font-size:14px;margin:0 0 4px">${esc(p.reason)}</p><p class="sub">남은 질문: ${esc(p.openQuestion)}</p>
+    <div class="row2"><button class="btn line" id="pm" style="flex:1">대화 더 하기</button><button class="btn" id="pok" style="flex:1.3">이대로 간직하기</button></div>`;
+    $("#msgs").append(d);$("#msgs").scrollTop=1e9;
+    d.querySelector("#pok").onclick=()=>{S.cog[c.id]=Object.assign({},S.cog[c.id],{selected:sel,cert:p.certainty||c.cert,evidence:p.reason||c.evidence,history:(c.history||[]).concat([{selected:sel,cert:p.certainty,note:"AI와 들여다본 뒤 확정",date:md()}])});save("cog");closeSheet();cdraft=null;toast("이대로 간직했어요");route()};
+  }
+  d.querySelector("#pm").onclick=()=>{d.remove();$("#ci").focus()};
+}
+function closeSheet(){$("#sheet").hidden=true;chat=null}
+$("#sheetX").onclick=closeSheet;
+
+/* ---------- 시작 ---------- */
+function safeRoute(){const a=document.activeElement;if(!$("#sheet").hidden||(a&&/TEXTAREA|INPUT/.test(a.tagName)))return;route()}
+route();
+(async()=>{try{sampler=await claude.use("sample")}catch(e){sampler=null}samplerReady=true})();
+(async()=>{
+  try{
+    const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!d||!u)return;uid=await u.id();if(!uid)return;db=d;
+    const t=setTimeout(()=>{$("#sync").textContent="동기화 연결이 늦어지고 있어요"},10000);
+    db.collection("data/users/"+uid).onSnapshot(snap=>{clearTimeout(t);
+      for(const doc of snap.docs){if(["values","cog","proust","tools"].includes(doc.id))S[doc.id]=Object.assign({},doc.data())}
+      local();$("#sync").textContent="내 계정에 저장 중";safeRoute();
+    },()=>{clearTimeout(t);$("#sync").textContent="이 브라우저에만 저장 중"});
+    db.collection("data/users/"+uid+"/lists/daily").onSnapshot(snap=>{
+      for(const doc of snap.docs)S.daily[doc.id]=Object.assign({},doc.data());
+      local();if(["#today","#home",""].includes(location.hash))safeRoute();
+    },()=>{});
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
