@@ -13,3 +13,6 @@ export const daysAgo = (n) => {
 // '12월 9일 수요일'
 export const koreanDate = (d = new Date()) =>
   `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`
+
+// '12/09' — 마음이 지나온 길에 쓰는 짧은 날짜
+export const shortDate = (d = new Date()) => `${pad(d.getMonth() + 1)}/${pad(d.getDate())}`

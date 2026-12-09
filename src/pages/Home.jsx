@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import CompassChart from '../components/CompassChart.jsx'
-import { VALUES } from '../data/values.js'
 import { PORTRAIT } from '../data/portrait.js'
 import WeekDots from '../components/WeekDots.jsx'
-import { getDailyAll } from '../lib/storage.js'
+import { getDailyAll, getValues } from '../lib/storage.js'
 import './Home.css'
 
 // 책·새싹·햇살 일러스트 (작게, 장식용)
@@ -34,7 +33,7 @@ function HeroArt() {
 
 export default function Home() {
   // 점수 높은 순 4개 (같은 점수면 원래 순서 유지)
-  const topValues = [...VALUES].sort((a, b) => b.score - a.score).slice(0, 4)
+  const topValues = getValues().sort((a, b) => b.score - a.score).slice(0, 4)
   // 저장된 하루 기록 (오늘 화면에서 '간직하기'를 누르면 여기에 쌓인다)
   const daily = getDailyAll()
 
@@ -62,7 +61,7 @@ export default function Home() {
       </div>
       <div className="home-vgrid">
         {topValues.map((v) => (
-          <Link key={v.id} to="/values" className="home-vcard">
+          <Link key={v.id} to={`/values?open=${v.id}`} className="home-vcard">
             <Icon name={v.icon} />
             <span>
               <b>

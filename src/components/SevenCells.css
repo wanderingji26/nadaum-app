@@ -1,0 +1,36 @@
+/* 1~7 칸 — docs/prototype.html의 .cells를 옮김. 누르는 높이는 48px */
+.seven-cells {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.seven-cells button {
+  height: var(--touch-min);
+  padding: 18px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.seven-cells button span {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--line);
+}
+
+.seven-cells.desire button.on span {
+  background: var(--sage-deep);
+}
+
+.seven-cells.practice button.on span {
+  background: var(--terracotta);
+}
+
+/* 지금 고른 칸은 조금 더 두껍게 (색만으로 구분하지 않도록) */
+.seven-cells button[aria-pressed='true'] span {
+  height: 16px;
+  margin-top: -2px;
+  border-radius: 8px;
+}

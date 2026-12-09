@@ -1,3 +1,5 @@
+import { VALUES } from '../data/values.js'
+
 // 저장 — 1주차는 브라우저 localStorage, 2주차에 Supabase로 바꿀 때 이 파일만 고친다.
 // 모양: localStorage['nadaum'] = { values, cog, proust, tools, daily }
 const KEY = 'nadaum'
@@ -37,5 +39,19 @@ export function getDaily(key) {
 export function saveDaily(key, record) {
   const data = loadAll()
   data.daily = { ...data.daily, [key]: record }
+  return saveAll(data)
+}
+
+// ---------- 가치관 ----------
+// 처음 값은 src/data/values.js, 내가 고친 값은 values[id] = { score, practice, reason, counter, history }
+
+export function getValues() {
+  const saved = loadAll().values
+  return VALUES.map((v) => ({ ...v, ...(saved[v.id] || {}) }))
+}
+
+export function saveValue(id, patch) {
+  const data = loadAll()
+  data.values = { ...data.values, [id]: { ...(data.values[id] || {}), ...patch } }
   return saveAll(data)
 }

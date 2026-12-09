@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import TabBar from './components/TabBar.jsx'
 import Home from './pages/Home.jsx'
 import Today from './pages/Today.jsx'
+import Values from './pages/Values.jsx'
 
 // 임시 화면: 제목 한 줄만. 진짜 화면은 src/pages/에 하나씩 옮겨 온다.
 function Placeholder({ title }) {
@@ -17,7 +18,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/values" element={<Placeholder title="가치관" />} />
+        <Route path="/values" element={<Values />} />
         <Route path="/traits" element={<Placeholder title="적성·성격" />} />
         <Route path="/today" element={<Today />} />
         <Route path="/tools" element={<Placeholder title="도구" />} />
