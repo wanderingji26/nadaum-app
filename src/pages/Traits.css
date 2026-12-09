@@ -1,0 +1,153 @@
+/* 적성·성격 화면 — docs/prototype.html의 적성·성격 규칙을 옮김 */
+
+.traits-seg {
+  margin-top: 14px;
+}
+
+.tshort {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 확실성·상태 꼬리표: 높음/뚜렷함은 세이지 배경 */
+.cert {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.cert.high {
+  background: var(--sage-tint);
+  font-weight: 600;
+}
+
+.tlbl {
+  margin: var(--space-12) 0 6px;
+  font-size: var(--caption-size);
+  font-weight: 700;
+}
+
+.vbody .tlbl:first-of-type {
+  margin-top: 4px;
+}
+
+/* 유형 타일 3개 — 고르면 ✓ + 굵은 딥세이지 테두리 + 세이지 배경 */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 96px;
+  padding: 12px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  font-size: var(--caption-sm-size);
+  text-align: center;
+  cursor: pointer;
+}
+
+.tile[aria-pressed='true'] {
+  border: 2px solid var(--sage-deep);
+  background: var(--sage-tint);
+  font-weight: 600;
+}
+
+.tile[aria-pressed='true']::before {
+  content: '✓';
+  line-height: 1;
+  font-weight: 700;
+  color: var(--sage-deep);
+}
+
+/* 확실성 높음·낮음·미정 */
+.pills {
+  display: flex;
+  gap: 6px;
+}
+
+.pills button {
+  flex: 1;
+  min-height: var(--touch-min);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  font-size: var(--caption-size);
+  cursor: pointer;
+}
+
+.pills button[aria-pressed='true'] {
+  border: 2px solid var(--sage-deep);
+  background: var(--sage-tint);
+  font-weight: 600;
+}
+
+.pills button[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
+/* 나침반 탭 */
+.tcompass {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+  padding: 12px 16px 16px;
+}
+
+.tcompass svg {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+.tdir {
+  margin-top: 10px;
+  padding: 14px;
+}
+
+.tdir-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tdir h3 {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  font-size: var(--body-size);
+}
+
+.tbar {
+  height: 8px;
+  margin: 4px 0 var(--space-8);
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.tbar i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--sage-deep);
+}
+
+.tseen {
+  margin: 0;
+  font-size: 15px;
+}
+
+.tnote {
+  margin-top: var(--space-12);
+}

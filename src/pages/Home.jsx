@@ -78,7 +78,7 @@ export default function Home() {
         <Icon name="leaf" />
         <h2>커리어 특성 나침반</h2>
       </div>
-      <Link to="/traits" className="card home-compass">
+      <Link to="/traits?tab=compass" className="card home-compass">
         <CompassChart />
         <div className="home-tags">
           {PORTRAIT.compassTags.map((t) => (

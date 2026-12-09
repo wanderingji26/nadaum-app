@@ -61,12 +61,87 @@ function ValueMeaning({ value, values, onOpenCard }) {
   )
 }
 
-// kind: 'value' (인지 영역 'cog'·나침반 'compass'는 적성·성격 화면 때 추가)
-export default function GlossarySheet({ item, values, onClose, onOpenCard }) {
+// 인지 영역 하나의 뜻 + 유형 3개 비교
+function CognitiveMeaning({ area, onOpenCard }) {
+  const g = GLOSSARY.cognitive[area.id]
   return (
-    <BottomSheet title={`${item.name} 뜻`} onClose={onClose}>
+    <>
+      <span className="g-kicker">인지 영역 · 8개 중 하나</span>
+      <div className="g-term">
+        <Icon name={area.icon} />
+        <div>
+          <h2>{area.name}</h2>
+          <em>{g.en}</em>
+        </div>
+      </div>
+      <p className="g-mean">{g.meaning}</p>
+      {area.types.map((t) => {
+        const mine = area.selected === t.name
+        return (
+          <div key={t.name} className={`g-type${mine ? ' on' : ''}`}>
+            <Icon name={t.icon} />
+            <span>
+              <b>
+                {t.name}
+                {mine && <span className="g-chip">✓ 지금 나</span>}
+              </b>
+              {g.types[t.name]}
+            </span>
+          </div>
+        )
+      })}
+      <div className="g-mine">
+        <span>확실성</span>
+        <span className="g-strong">{area.cert}</span>
+      </div>
+      <button type="button" className="btn btn-line g-open" onClick={onOpenCard}>
+        이 영역 카드 열기
+      </button>
+    </>
+  )
+}
+
+// 나침반 한 방향의 뜻 + 세부 요소
+function CompassMeaning({ dir }) {
+  const g = GLOSSARY.compass[dir.dir]
+  return (
+    <>
+      <span className="g-kicker">커리어 특성 나침반 · 4방향 중 하나</span>
+      <div className="g-term">
+        <Icon name="compass" />
+        <div>
+          <h2>{dir.label}</h2>
+          <em>{g.en}</em>
+        </div>
+      </div>
+      <p className="g-mean">{g.meaning}</p>
+      {g.elements.map((e) => (
+        <div key={e.name} className="g-type">
+          <span>
+            <b>{e.name}</b>
+            {e.desc}
+          </span>
+        </div>
+      ))}
+      <div className="g-mine">
+        <span>지금 나</span>
+        <span className="g-strong">{dir.status}</span>
+      </div>
+      <p className="sub">{dir.seen}</p>
+    </>
+  )
+}
+
+// kind: 'value' | 'cog' | 'compass'
+// item: 가치관·인지 영역 항목 또는 나침반 방향, values: 내 점수가 반영된 가치관 목록 (가치관일 때만)
+export default function GlossarySheet({ kind = 'value', item, values, onClose, onOpenCard }) {
+  const title = `${kind === 'compass' ? item.label : item.name} 뜻`
+  return (
+    <BottomSheet title={title} onClose={onClose}>
       <div className="g-body">
-        <ValueMeaning value={item} values={values} onOpenCard={onOpenCard} />
+        {kind === 'value' && <ValueMeaning value={item} values={values} onOpenCard={onOpenCard} />}
+        {kind === 'cog' && <CognitiveMeaning area={item} onOpenCard={onOpenCard} />}
+        {kind === 'compass' && <CompassMeaning dir={item} />}
         <p className="g-src">수지 웰치 『어떻게 나를 만들 것인가』의 개념을 쉬운 말로 풀었어요.</p>
       </div>
     </BottomSheet>

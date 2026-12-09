@@ -1,4 +1,5 @@
 import { VALUES } from '../data/values.js'
+import { COGNITIVE } from '../data/cognitive.js'
 
 // 저장 — 1주차는 브라우저 localStorage, 2주차에 Supabase로 바꿀 때 이 파일만 고친다.
 // 모양: localStorage['nadaum'] = { values, cog, proust, tools, daily }
@@ -53,5 +54,18 @@ export function getValues() {
 export function saveValue(id, patch) {
   const data = loadAll()
   data.values = { ...data.values, [id]: { ...(data.values[id] || {}), ...patch } }
+  return saveAll(data)
+}
+
+// ---------- 인지 영역 ----------
+// 내가 고친 값은 cog[id] = { selected, cert, evidence, history }
+export function getCognitive() {
+  const saved = loadAll().cog
+  return COGNITIVE.map((c) => ({ ...c, ...(saved[c.id] || {}) }))
+}
+
+export function saveCognitive(id, patch) {
+  const data = loadAll()
+  data.cog = { ...data.cog, [id]: { ...(data.cog[id] || {}), ...patch } }
   return saveAll(data)
 }

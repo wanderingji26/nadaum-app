@@ -187,3 +187,123 @@ input[type='text']:focus {
 .seg button[aria-pressed='true']::before {
   content: '✓ ';
 }
+
+
+/* 펼치는 카드 목록 — 가치관·적성·성격 화면이 같이 씀 */
+.vlist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.vrow {
+  overflow: hidden;
+}
+
+.vhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vrow.open .vhead {
+  background: var(--sage-tint);
+}
+
+.vhead-icon-lg {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+
+.vhead-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.vbody {
+  padding: 14px;
+}
+
+.vlbl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-12) 0 6px;
+  font-size: var(--caption-size);
+}
+
+.vbody .btn {
+  margin-top: 14px;
+}
+
+.vai {
+  flex-wrap: wrap;
+  margin-top: var(--space-8) !important;
+}
+
+.soon {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.vrow-line {
+  display: flex;
+  align-items: center;
+}
+
+.vhead-l {
+  width: auto;
+  flex: none;
+  padding-right: 0;
+}
+
+.vhead-r {
+  flex: 1;
+  min-width: 0;
+  padding-left: 4px;
+}
+
+.vbody .info-link {
+  margin: -6px 0 2px;
+}
+
+.vname {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vshort {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: var(--caption-sm-size);
+  color: var(--muted);
+}
+
+.vhead-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+
+.vname-lg {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.vdesc {
+  font-size: var(--caption-sm-size);
+  color: var(--muted);
+}
