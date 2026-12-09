@@ -97,8 +97,9 @@ function OpenArea({ area, scroll, onClose, onSaved, onInfo }) {
   )
 }
 
-function CognitiveTab({ areas, onSaved, onInfo, openId, setOpenId }) {
-  const [scroll, setScroll] = useState(false)
+function CognitiveTab({ areas, onSaved, onInfo, openId, setOpenId, initialScroll }) {
+  // 다른 화면에서 ?open=으로 들어왔으면 그 카드까지 내려간다
+  const [scroll, setScroll] = useState(initialScroll)
   const openCard = (id) => {
     setOpenId(id)
     setScroll(true)
@@ -172,7 +173,8 @@ export default function Traits() {
   // 홈의 나침반을 누르고 오면 ?tab=compass
   const [tab, setTab] = useState(params.get('tab') === 'compass' ? 'compass' : 'cog')
   const [areas, setAreas] = useState(() => getCognitive())
-  const [openId, setOpenId] = useState('inductive')
+  // 용어 사전 등에서 /traits?open=영역id로 오면 그 카드를 펼친다
+  const [openId, setOpenId] = useState(params.get('open') || 'inductive')
   const [gloss, setGloss] = useState(null) // { kind: 'cog' | 'compass', id }
   const [toast, setToast] = useState('')
 
@@ -208,6 +210,7 @@ export default function Traits() {
         <CognitiveTab
           areas={areas}
           openId={openId}
+          initialScroll={!!params.get('open')}
           setOpenId={setOpenId}
           onSaved={handleSaved}
           onInfo={(id) => setGloss({ kind: 'cog', id })}

@@ -1,0 +1,57 @@
+/* 용어 사전 — docs/prototype.html의 용어 사전 규칙을 옮김 */
+
+.gloss-seg {
+  margin-top: 14px;
+}
+
+.gloss-search {
+  margin-top: var(--space-12);
+}
+
+.gloss-list {
+  margin-top: var(--space-12);
+  padding: 0;
+}
+
+/* 용어 한 줄: 이름 + 영문 / 한 문장 뜻 */
+.gloss-row {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gloss-row:last-child {
+  border-bottom: 0;
+}
+
+.gloss-row b {
+  font-size: 15px;
+}
+
+.gloss-row em {
+  margin-left: 6px;
+  font-size: 12px;
+  font-style: normal;
+  color: var(--muted);
+}
+
+.gloss-row span {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--caption-size);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.gloss-empty {
+  margin: 0;
+  padding: var(--space-16);
+}

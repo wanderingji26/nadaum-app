@@ -312,6 +312,7 @@ input[type='text']:focus {
 .back-link {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: var(--touch-min);
   margin-bottom: 4px;
   color: var(--sage-deep);
