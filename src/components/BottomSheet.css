@@ -1,0 +1,67 @@
+/* 바텀 시트 — docs/prototype.html의 .sheet/.panel을 옮김 */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* 뒤 화면을 덮는 어두운 막: 잉크색을 반투명하게 */
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.sheet-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  max-height: 90vh;
+  overflow: hidden;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--background);
+  animation: sheet-up 0.2s ease-out;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+.sheet-header b {
+  margin-right: auto;
+}
+
+.sheet-header button {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  border: 0;
+  background: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.sheet-body {
+  overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 넓은 화면(아이패드·Mac)에서는 가운데 창으로 */
+@media (min-width: 700px) {
+  .sheet {
+    align-items: center;
+  }
+
+  .sheet-panel {
+    border-radius: var(--radius-card);
+  }
+}

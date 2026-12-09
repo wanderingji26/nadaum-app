@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import SevenCells from '../components/SevenCells.jsx'
+import InfoButton from '../components/InfoButton.jsx'
+import GlossarySheet from '../components/GlossarySheet.jsx'
 import { getValues, saveValue } from '../lib/storage.js'
 import { shortDate } from '../lib/date.js'
 import './Values.css'
 
 // 펼친 카드: 갈망·실현 7칸, 이유, 반대 성향, 마음이 지나온 길, 근거, 버튼
-function OpenCard({ value, scroll, onClose, onSaved }) {
+function OpenCard({ value, scroll, onClose, onSaved, onInfo }) {
   const [draft, setDraft] = useState({
     score: value.score,
     practice: value.practice,
@@ -51,6 +53,9 @@ function OpenCard({ value, scroll, onClose, onSaved }) {
       </button>
 
       <div className="vbody">
+        <InfoButton variant="link" onClick={onInfo}>
+          {value.name}, 어떤 뜻일까?
+        </InfoButton>
         <div className="meter">
           <span>얼마나 바라나요 · 갈망</span>
           <em>
@@ -137,6 +142,7 @@ export default function Values() {
   const [openId, setOpenId] = useState(params.get('open') || 'agency')
   const [scroll, setScroll] = useState(Boolean(params.get('open')))
   const [toast, setToast] = useState('')
+  const [glossId, setGlossId] = useState(null) // ⓘ로 뜻을 보고 있는 가치관
 
   useEffect(() => {
     if (!toast) return
@@ -147,6 +153,11 @@ export default function Values() {
   const list = [...values].sort(
     sort === 'score' ? (a, b) => b.score - a.score : (a, b) => a.name.localeCompare(b.name, 'ko'),
   )
+
+  function openCard(id) {
+    setOpenId(id)
+    setScroll(true)
+  }
 
   function handleSaved(message) {
     setValues(getValues())
@@ -167,19 +178,39 @@ export default function Values() {
         </div>
       </div>
       <p className="sub">중요함과 실천은 다를 수 있어요. 둘 다 괜찮아요.</p>
+      <div className="info-tip">
+        <span className="info-i" aria-hidden="true">
+          i
+        </span>
+        낯선 용어는 ⓘ를 눌러 뜻부터 살펴보세요.
+      </div>
 
       <div className="vlist">
         {list.map((v) =>
           v.id === openId ? (
-            <OpenCard key={v.id} value={v} scroll={scroll} onClose={() => setOpenId(null)} onSaved={handleSaved} />
+            <OpenCard
+              key={v.id}
+              value={v}
+              scroll={scroll}
+              onClose={() => setOpenId(null)}
+              onSaved={handleSaved}
+              onInfo={() => setGlossId(v.id)}
+            />
           ) : (
-            <div key={v.id} className="card vrow">
-              <button type="button" className="vhead" aria-expanded="false" onClick={() => {
-                  setOpenId(v.id)
-                  setScroll(true)
-                }}>
+            // 한 줄 = [아이콘·이름] [ⓘ] [짧은 설명·점수·화살표]. ⓘ만 뜻 보기, 나머지는 펼치기
+            <div key={v.id} className="card vrow vrow-line">
+              <button type="button" className="vhead vhead-l" aria-expanded="false" onClick={() => openCard(v.id)}>
                 <Icon name={v.icon} />
                 <span className="vname">{v.name}</span>
+              </button>
+              <InfoButton label={`${v.name} 뜻 보기`} onClick={() => setGlossId(v.id)} />
+              <button
+                type="button"
+                className="vhead vhead-r"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={() => openCard(v.id)}
+              >
                 <span className="vshort">{v.short}</span>
                 <span className="vscore">{v.score}</span>
                 <Icon name="down" />
@@ -188,6 +219,18 @@ export default function Values() {
           ),
         )}
       </div>
+
+      {glossId && (
+        <GlossarySheet
+          item={values.find((v) => v.id === glossId)}
+          values={values}
+          onClose={() => setGlossId(null)}
+          onOpenCard={() => {
+            openCard(glossId)
+            setGlossId(null)
+          }}
+        />
+      )}
 
       {toast && (
         <div className="toast" role="status">

@@ -174,3 +174,25 @@
   font-size: 12px;
   color: var(--muted);
 }
+
+/* 접힌 줄: 이름 | ⓘ | 짧은 설명·점수 */
+.vrow-line {
+  display: flex;
+  align-items: center;
+}
+
+.vhead-l {
+  width: auto;
+  flex: none;
+  padding-right: 0;
+}
+
+.vhead-r {
+  flex: 1;
+  min-width: 0;
+  padding-left: 4px;
+}
+
+.vbody .info-link {
+  margin: -6px 0 2px;
+}

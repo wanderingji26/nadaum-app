@@ -1,0 +1,52 @@
+/* ⓘ 버튼과 링크 (여러 화면이 같이 씀) */
+.info-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.info-i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--sage-deep);
+  border-radius: 50%;
+  color: var(--sage-deep);
+  font: italic 700 14px Georgia, serif;
+}
+
+.info-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sage-deep);
+  font-size: var(--caption-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 안내 상자: "낯선 용어는 ⓘ를 눌러…" */
+.info-tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--space-12);
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--sage-tint);
+  font-size: var(--caption-sm-size);
+}
