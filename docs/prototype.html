@@ -121,7 +121,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .pills button{flex:1;min-height:48px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px}
 .pills button[aria-pressed=true]{border:2px solid var(--deep);background:var(--tint);font-weight:600}
 .pills button[aria-pressed=true]::before{content:"✓ "}
-.cert{font-size:11px;border-radius:999px;padding:2px 8px;background:#F0EBE2}
+.cert{white-space:nowrap;flex:none;font-size:11px;border-radius:999px;padding:2px 8px;background:#F0EBE2}
 .cert.h{background:var(--tint)}
 .dir{padding:14px}
 .dir h3{margin:0 0 4px;font-size:16px}
@@ -175,6 +175,31 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .compose .btn{width:auto;padding:0 18px}
 .form{flex:1;overflow-y:auto;padding:16px}
 @media(min-width:700px){.sheet{align-items:center}.panel{border-radius:20px}}
+.panel.auto{height:auto;max-height:90vh}
+.vrow{position:relative}
+.rowf{display:flex;align-items:center}.rowf .vhead.l{width:auto;flex:none;padding-right:0}.rowf .vhead.r{flex:1;min-width:0;padding-left:4px}
+.info{flex:none;width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0}
+.info span,.infoi{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--deep);color:var(--deep);display:inline-flex;align-items:center;justify-content:center;font:italic 700 14px Georgia,serif}
+.sp{width:30px;flex:none}
+.tip{display:flex;gap:10px;align-items:center;background:var(--tint);border-radius:14px;padding:10px 12px;font-size:13px;margin-top:12px}
+.glink{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:0;background:none;color:var(--deep);font-weight:600;font-size:14px;padding:0;margin:-6px 0 6px}
+.gs{overflow-y:auto;min-height:0;padding:4px 20px 20px}
+.kicker{font-size:12px;color:var(--deep);font-weight:700}
+.term{display:flex;align-items:center;gap:12px;margin:6px 0 4px}.term svg{width:40px;height:40px}
+.term h2{font-size:24px}.term em{font-style:normal;color:var(--muted);font-size:15px;display:block}
+.mean{font-size:17px;font-weight:600;line-height:1.5;margin:10px 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.box{border-radius:14px;padding:12px;font-size:14px;line-height:1.5}.box b{display:block;font-size:12px;margin-bottom:4px}
+.box.hi{background:var(--tint)}.box.lo{background:#F0EBE2}
+.conf{display:flex;gap:10px;align-items:flex-start;border:1px dashed var(--deep);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.5;margin-top:10px}
+.mine{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:14px}
+.ty{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;margin-top:8px;font-size:14px;line-height:1.5}
+.ty.on{border:2px solid var(--deep);background:var(--tint)}.ty b{display:block;font-size:15px}
+.chip{font-size:11px;border-radius:999px;padding:2px 8px;background:var(--sage);font-weight:700;margin-left:6px}
+.src{font-size:12px;color:var(--muted);margin-top:12px}
+.gl{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 14px;min-height:56px}
+.gl:last-child{border-bottom:0}.gl b{font-size:15px}.gl em{font-style:normal;font-size:12px;color:var(--muted);margin-left:6px}
+.gl span{display:block;margin-top:3px;font-size:14px;color:var(--muted);line-height:1.45}
 </style>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
@@ -270,6 +295,37 @@ const TOOLS=[
 ["성격","어떤 일을 해낼 수 있는가","compass",[["pie","360도 피드백 · PIE360","외부 진행","fb","ext"],["rheti","애니어그램 · RHETI","부록 5 · 외부 검사","enne","ext"],["mbti","MBTI","외부 검사","mbti","ext"]]],
 ["적성","무엇을 타고났는가","leaf",[["rel","관계 지도","부록 6","net","wait"],["job","직업 탐색","부록 7","case","wait"]]]];
 
+/* ---------- 용어 설명 (노션 노트를 바탕으로 쉬운 말로 새로 씀) ---------- */
+const GV={
+agency:["Agency","자기 결정권","내 삶의 방향과 방식을 내가 정하고 싶은 마음이에요.","지시받기보다 스스로 고르고, 그 선택에 책임지는 쪽이 편해요.","정해진 틀과 안내가 있을 때 더 마음이 놓여요.","voice","에이전시는 '내가 정하는 것', 보이스는 '나를 드러내는 것'이에요."],
+eudemonia:["Eudemonia","웰빙","잘 먹고, 잘 쉬고, 즐기며 나를 돌보는 삶의 기술이에요.","건강·취미·좋은 시간을 지키는 게 무엇보다 중요해요.","즐거움보다 해야 할 일이나 목표가 먼저예요.","beholderism","유데모니아는 '내가 잘 지내는 것', 비홀더리즘은 '보기에 아름다운 것'이에요. 건강을 위한 운동은 유데모니아, 멋져 보이려는 운동은 비홀더리즘에 가까워요."],
+scope:["Scope","경험의 폭","새로운 경험·배움·도전으로 삶을 넓히고 싶은 마음이에요.","예측 가능한 날들이 답답하고, 낯선 시도에서 살아 있음을 느껴요.","익숙하고 안정된 리듬 속에서 편안함을 느껴요.","achievement","스코프는 '경험의 폭', 어치브먼트는 '정상에 오르는 것'이에요."],
+beholderism:["Beholderism","보는 즐거움","눈에 보이는 아름다움, 그리고 나와 내 공간을 가꾸는 즐거움이에요.","아무도 보지 않아도 옷차림과 공간을 아름답게 꾸며요.","겉모습보다 기능과 편리함이 먼저예요.","eudemonia","비홀더리즘은 '보기에 아름다운 것', 유데모니아는 '내가 잘 지내는 것'이에요."],
+voice:["Voice","창의적 자기 표현","나만의 생각과 개성을 세상에 표현하고 싶은 마음이에요.","내가 누구이고 무엇을 믿는지 드러낼 때 살아 있다고 느껴요.","드러내기보다 조용히 내 일을 하는 쪽이 편해요.","luminance","보이스는 '나다운 표현', 루미넌스는 '많은 사람의 주목'이에요."],
+radius:["Radius","영향력","세상과 사람들에게 내 영향을 넓히고 싶은 마음이에요.","내가 한 일이 사회에 흔적을 남기길 바라요.","내 주변을 잘 챙기면 그걸로 충분해요.","nonsibi","레이디어스는 '영향을 넓히는 것', 논 시비는 '나를 내어 주는 헌신'이에요."],
+place:["Place","장소","어디에 사느냐가 곧 나를 이룬다고 느끼는 마음이에요.","도시·자연·날씨 같은 장소가 내 기분과 삶을 크게 좌우해요.","어디서든 적응하며 살 수 있어요.","beholderism","플레이스는 '어디에 사는가', 비홀더리즘은 '어떻게 보이는가'예요."],
+achievement:["Achievement","정상을 향한 갈증","눈에 보이는 성과를 내고 인정받고 싶은 갈증이에요.","성과·타이틀·순위가 큰 동력이 돼요.","남이 알아주는 성공보다 과정의 만족이 더 중요해요.","luminance","어치브먼트는 '성과로 인정받기', 루미넌스는 '인기와 유명세'예요."],
+affluence:["Affluence","경제적 여유","원하는 생활을 누릴 만큼의 돈과 여유를 바라는 마음이에요.","경제력이 선택의 자유를 준다고 느끼고, 우선순위가 높아요.","적당한 수준에서 만족하고, 돈보다 다른 가치가 먼저예요.","achievement","어플루언스는 '돈과 생활 수준', 어치브먼트는 '정상에 오르는 것'이에요."],
+belonging:["Belonging","유대감","함께할 때 빛나는, 사람들과의 연결을 바라는 마음이에요.","모임·공동체·소속에서 에너지를 얻어요.","혼자 또는 소수와 지낼 때 더 편해요.","familycentrism","빌롱잉은 '여러 관계와 소속', 패밀리센트리즘은 '가족이 삶의 중심'이에요."],
+familycentrism:["Familycentrism","가족 중심","가족을 삶의 중력이자 결정의 중심에 두는 마음이에요.","중요한 선택일수록 가족이 먼저 떠올라요.","가족과 내 결정을 나눠 두는 게 편해요.","belonging","패밀리센트리즘은 '가족이 중심', 빌롱잉은 '여러 관계와 소속'이에요."],
+workcentrism:["Workcentrism","일 중심","일이 곧 삶의 중심인 마음이에요.","일에 몰입할 때 가장 나다워요.","일은 삶의 일부이고, 일 밖의 삶이 더 중요해요.","achievement","워크센트리즘은 '일 자체가 삶', 어치브먼트는 '일의 결과로 정상에 오르기'예요."],
+cosmos:["Cosmos","믿음의 질서","믿음과 영적인 질서 안에서 삶의 의미를 찾는 마음이에요.","종교나 믿음이 결정과 일상의 기준이 돼요.","믿음은 개인적인 영역이고, 삶의 중심은 아니에요.","nonsibi","코스모스는 '믿음의 질서', 논 시비는 '타인을 위한 헌신'이에요."],
+nonsibi:["Non Sibi","타인을 위한 헌신","'나를 위해서가 아니라', 타인을 위해 시간과 마음을 내어 주는 헌신이에요.","누군가를 돕는 일이 삶의 큰 의미예요.","나를 먼저 돌보고, 타인과 적당한 거리를 두는 게 편해요.","radius","논 시비는 '내어 주는 헌신', 레이디어스는 '영향을 넓히는 것'이에요."],
+luminance:["Luminance","대중적 인정","많은 사람에게 알려지고 주목받고 싶은 마음이에요.","스포트라이트와 대중의 인정이 에너지가 돼요.","주변 몇 사람에게 깊이 사랑받으면 충분해요.","voice","루미넌스는 '많은 사람의 주목', 보이스는 '나다운 표현'이에요."]};
+const GC={
+time:["Time Horizon","내 시야가 얼마나 먼 미래까지 편안하게 닿는지예요.",{"미래집중형":"크고 대담한 장기 목표를 그리고, 불확실함에도 겁먹지 않아요.","현재집중형":"지금 할 일을 바로 해치우는 실행가예요.","균형집중형":"장기 계획과 빠른 실행 사이를 오가요."}],
+approach:["Generalist vs Specialist","일을 얼마나 넓게, 또는 깊게 다루는지예요.",{"제너럴리스트":"여러 분야를 넓게 알고 요점을 빠르게 짚어요.","스페셜리스트":"한 주제를 끝까지 깊게 파고들어요.","가교형":"여러 파트와 목적을 연결하고 조율해요."}],
+visual:["Visual Comparison Speed","세부 정보를 얼마나 빠르고 정확하게 비교하는지예요.",{"매의 눈":"숫자·글자 차이를 한눈에 잡아내요.","흐린 눈 (재확인 필수형)":"디테일 대조가 어려워 여러 번 확인이 필요해요.","리스트 확인형":"체크리스트로 꼼꼼함을 보완해요."}],
+inductive:["Inductive Reasoning","흩어진 정보 사이에서 연결고리를 찾아 결론을 내리는 방식이에요.",{"진단형 문제 해결사":"직관으로 핵심을 먼저 짚고, 이유는 나중에 정리해요.","팩트 체커":"근거와 데이터를 충분히 모은 뒤에 결론을 내려요.","분석형":"상황에 따라 직관과 근거 사이를 오가요."}],
+sequential:["Sequential Reasoning","일을 '어떻게' 실행할지 순서와 과정을 짜는 방식이에요.",{"설계자":"복잡한 상황에서도 즉석에서 논리의 길을 찾아요.","과정지향형":"반복할 수 있는 절차와 규칙이 있을 때 편안해요.","협업형 기획자":"누가·언제·무엇을 할지 조정해 마감까지 이끌어요."}],
+spatial:["Spatial Visualization","머릿속에서 공간과 형태를 그리고 움직여 보는 능력이에요.",{"공간시각화형":"구조·배치·비율이 머릿속에 바로 그려져요.","추상적 사고형":"공간보다 개념과 아이디어를 다루는 게 자연스러워요.","공간 계획형":"공간 감각과 개념적 사고를 함께 써요."}],
+ideation:["Idea Generation","아이디어를 내고 다루는 방식이에요.",{"창의력 집단 사고형":"짧은 시간에 많은 아이디어를 쏟아내요.","집중적 사고형":"아이디어 하나를 붙잡아 현실적으로 다듬어요.","아이디어 기여형":"다른 사람의 아이디어에 보태며 함께 키워요."}],
+numerical:["Numerical Reasoning","숫자를 다루고 해석하는 방식이에요.",{"수리탐정":"숫자 뒤에 숨은 이야기와 원리를 찾아요.","수리 점검자":"검증된 공식으로 정확하게 계산해요.","수리 예측자":"데이터의 흐름을 보고 앞으로의 방향을 읽어요."}]};
+const GK={
+W:["Wonderment","세상을 계속 알아가려는 호기심과 감각이에요.",[["호기심","'왜?'를 묻는 타고난 마음"],["최신 감각","지금 무슨 일이 일어나는지 아는 힘. 노력으로 키울 수 있어요"]]],
+E:["Elasticity","새로운 것을 배우고 관계를 넓히며 변화에 적응하는 힘이에요.",[["배우려는 의지","새 기술과 방법을 기꺼이 익히기"],["적응력","예상 밖의 상황에서 방법을 바꾸기"],["느슨한 관계","낯선 사람과도 연결을 넓히기"]]],
+N:["Nerve","리더의 자격 — 버티고, 말하고, 결정하는 힘이에요.",[["지구력","힘들어도 끝까지 가는 힘"],["직언력","필요한 말을 솔직하게 꺼내는 힘"],["결단력","불확실해도 결정을 내리는 힘"]]],
+S:["Soundness","어른의 조건 — 흔들려도 중심을 지키는 힘이에요.",[["긍정의 힘","어려움 속에서도 에너지를 지키기"],["자기 인식","나를 솔직하게 돌아보기"],["진실성","한 말을 지키는 실행력"],["회복탄력성","깨져도 다시 이어 붙여 일어서기"]]]};
 const DAILY_Q=["오늘 가장 '나'처럼 느껴졌던 순간은 언제였어?","오늘 나를 웃게 한 작은 일은 뭐였어?","오늘 미룬 일이 있다면, 무엇이 나를 망설이게 했을까?","오늘 마음이 가장 편했던 곳은 어디였어?","오늘 누군가에게 하고 싶었던 말이 있었어?","오늘의 나에게 한 문장을 건넨다면?","오늘 새롭게 알게 된 나는?"];
 
 /* ---------- 상태와 저장 ---------- */
@@ -302,10 +358,10 @@ const TABS=[["home","자화상","leaf"],["values","가치관","heart"],["traits"
 let open={value:"agency",cog:"inductive"},sort="score",tTab="cog",pIdx=null,sampler=null,samplerReady=false;
 function route(){
   const h=(location.hash||"#home").slice(1);
-  const v=["home","values","traits","today","tools","proust"].includes(h)?h:"home";
-  const tab=v==="proust"?"tools":v;
+  const v=["home","values","traits","today","tools","proust","glossary"].includes(h)?h:"home";
+  const tab=v==="proust"||v==="glossary"?"tools":v;
   $("#tabs").innerHTML=TABS.map(t=>`<a href="#${t[0]}"${t[0]===tab?' aria-current="page"':""}>${I(t[2])}${t[1]}</a>`).join("");
-  ({home:vHome,values:vValues,traits:vTraits,today:vToday,tools:vTools,proust:vProust})[v]();
+  ({home:vHome,values:vValues,traits:vTraits,today:vToday,tools:vTools,proust:vProust,glossary:vGloss})[v]();
   scrollTo(0,0);
 }
 addEventListener("hashchange",route);
@@ -354,7 +410,8 @@ function vValues(){
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h1>나의 가치관</h1>
   <div class="seg"><button aria-pressed="${sort==="score"}" data-s="score">점수순</button><button aria-pressed="${sort==="name"}" data-s="name">이름순</button></div></div>
   <p class="sub">중요함과 실천은 다를 수 있어요. 둘 다 괜찮아요.</p>
-  <div class="vlist">${list.map(v=>v.id===open.value?vOpen(v):`<div class="card vrow"><button class="vhead" data-open="${v.id}">${I(v.ic)}<span class="nm" style="width:118px;font-size:15px;white-space:nowrap">${esc(v.name)}</span><span class="ds">${esc(v.short)}</span><span class="sc">${v.score}</span>${I("down")}</button></div>`).join("")}</div>`;
+  <div class="tip"><span class="infoi">i</span>낯선 용어는 ⓘ를 눌러 뜻부터 살펴보세요.</div>
+  <div class="vlist">${list.map(v=>v.id===open.value?vOpen(v):`<div class="card vrow"><div class="rowf"><button class="vhead l" data-open="${v.id}">${I(v.ic)}<span class="nm" style="font-size:15px;white-space:nowrap">${esc(v.name)}</span></button><button class="info" data-gl="v:${v.id}" aria-label="${esc(v.name)} 뜻 보기"><span>i</span></button><button class="vhead r" data-open="${v.id}" tabindex="-1" aria-hidden="true"><span class="ds" style="text-align:right">${esc(v.short)}</span><span class="sc">${v.score}</span>${I("down")}</button></div></div>`).join("")}</div>`;
   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{sort=b.dataset.s;vValues()});
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{open.value=open.value===b.dataset.open?null:b.dataset.open;draft=null;vValues();const o=$(".vrow.open");if(o)o.scrollIntoView({block:"start"})});
   const o=$(".vrow.open");if(!o)return;
@@ -370,6 +427,7 @@ function vOpen(v){
   const h=v.history,first=h[0],last=h[h.length-1];
   return`<div class="card vrow open"><button class="vhead" data-open="${v.id}" aria-expanded="true">${I(v.ic,"ic")}<span style="flex:1;display:flex;flex-direction:column"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="nm" style="font-size:20px">${esc(v.name)}</span><span class="tag" style="background:var(--card);border:1px solid var(--line);font-size:11px;padding:2px 8px">나의 자기평가</span></span><span class="ds">${esc(v.desc)}</span></span>${I("up")}</button>
   <div class="vbody">
+    <button class="glink" data-gl="v:${v.id}"><span class="infoi">i</span>${esc(v.name)}, 어떤 뜻일까?</button>
     <div class="meter"><span>얼마나 바라나요 · 갈망</span><em id="dn">${draft.score} <small>/ 7</small></em></div>${cells("d",draft.score)}
     <div class="meter" style="margin-top:12px"><span>요즘 얼마나 살아내나요 · 실현</span><em id="pn">${draft.practice??"?"} <small>/ 7</small></em></div>${cells("p",draft.practice)}
     ${draft.practice==null?`<p class="sub" style="margin-top:4px">아직 실현 점수가 없어요. 칸을 누르거나 AI와 들여다보며 정해 보세요.</p>`:""}
@@ -394,11 +452,11 @@ function vTraits(){
   <div id="tbody"></div>`;
   document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tTab=b.dataset.t;vTraits()});
   if(tTab==="compass"){
-    $("#tbody").innerHTML=`<div class="card compass" style="margin-top:14px">${compassSVG()}</div>${K.map(k=>`<div class="card dir" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${esc(k[1])}</h3><span class="cert${k[2]>.6?" h":""}">${esc(k[3])}</span></div><div class="bar"><i style="width:${k[2]*100}%"></i></div><p style="margin:0;font-size:15px">${esc(k[4])}</p><p class="sub">${esc(k[5])}</p></div>`).join("")}<p class="sub" style="margin-top:12px">나침반의 AI 측정은 360도 피드백 같은 도구 기록이 쌓이면 열 계획이에요.</p>`;
+    $("#tbody").innerHTML=`<div class="card compass" style="margin-top:14px">${compassSVG()}</div>${K.map(k=>`<div class="card dir" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="display:flex;align-items:center;gap:4px">${esc(k[1])}<button class="glink" style="margin:0;min-width:44px;justify-content:center" data-gl="k:${k[0]}" aria-label="${esc(k[1])} 뜻 보기"><span class="infoi">i</span></button></h3><span class="cert${k[2]>.6?" h":""}">${esc(k[3])}</span></div><div class="bar"><i style="width:${k[2]*100}%"></i></div><p style="margin:0;font-size:15px">${esc(k[4])}</p><p class="sub">${esc(k[5])}</p></div>`).join("")}<p class="sub" style="margin-top:12px">나침반의 AI 측정은 360도 피드백 같은 도구 기록이 쌓이면 열 계획이에요.</p>`;
     return;
   }
   const list=C.map(c=>cog(c.id));
-  $("#tbody").innerHTML=`<div class="vlist">${list.map(c=>c.id===open.cog?cOpen(c):`<div class="card vrow"><button class="vhead" data-c="${c.id}">${I(c.ic)}<span class="nm" style="flex:1">${esc(c.name)}</span><span class="ds" style="flex:none">${esc(c.selected||"보류")}</span><span class="cert${c.cert==="높음"?" h":""}">${esc(c.cert)}</span></button></div>`).join("")}</div>`;
+  $("#tbody").innerHTML=`<div class="vlist">${list.map(c=>c.id===open.cog?cOpen(c):`<div class="card vrow"><div class="rowf"><button class="vhead l" data-c="${c.id}">${I(c.ic)}<span class="nm" style="white-space:nowrap">${esc(c.name)}</span></button><button class="info" data-gl="c:${c.id}" aria-label="${esc(c.name)} 뜻 보기"><span>i</span></button><button class="vhead r" data-c="${c.id}" tabindex="-1" aria-hidden="true"><span class="ds" style="text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.selected||"보류")}</span><span class="cert${c.cert==="높음"?" h":""}">${esc(c.cert)}</span></button></div></div>`).join("")}</div>`;
   document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{open.cog=open.cog===b.dataset.c?null:b.dataset.c;cdraft=null;vTraits()});
   const o=$(".vrow.open");if(!o)return;
   o.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{cdraft.selected=b.dataset.o;o.querySelectorAll(".tile").forEach(x=>x.setAttribute("aria-pressed",x===b))});
@@ -410,7 +468,7 @@ function vTraits(){
 function cOpen(c){
   if(!cdraft||cdraft.id!==c.id)cdraft={id:c.id,selected:c.selected,cert:c.cert,evidence:c.evidence};
   return`<div class="card vrow open"><button class="vhead" data-c="${c.id}" aria-expanded="true">${I(c.ic,"ic")}<span style="flex:1;display:flex;flex-direction:column"><span class="nm" style="font-size:20px">${esc(c.name)}</span><span class="ds">${esc(c.q)}</span></span>${I("up")}</button>
-  <div class="vbody"><div class="lbl" style="font-weight:700;margin-top:0">가장 나와 닮은 모습은?</div>
+  <div class="vbody"><button class="glink" data-gl="c:${c.id}"><span class="infoi">i</span>뜻과 유형 3개 비교해 보기</button><div class="lbl" style="font-weight:700;margin-top:0">가장 나와 닮은 모습은?</div>
   <div class="tiles">${c.opts.map(o=>`<button class="tile" data-o="${esc(o[0])}" aria-pressed="${cdraft.selected===o[0]}">${I(o[1])}${esc(o[0])}</button>`).join("")}</div>
   <div class="lbl" style="font-weight:700">얼마나 확신하나요? · 확실성</div>
   <div class="pills">${["높음","낮음","미정"].map(p=>`<button data-p="${p}" aria-pressed="${cdraft.cert===p}">${p}</button>`).join("")}</div>
@@ -451,6 +509,7 @@ function vTools(){
   const n=PROUST.filter((_,i)=>pq(i).answer).length;
   $("#view").innerHTML=`<h1>나를 더 알아가는 도구</h1><p class="sub">하나씩 해 볼수록 자화상이 또렷해져요</p>
   <div class="card ring"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#E9E1D4" stroke-width="5"/><circle cx="20" cy="20" r="16" fill="none" stroke="#B96A51" stroke-width="5" stroke-dasharray="${started/10*100.5} 101" transform="rotate(-90 20 20)" stroke-linecap="round"/></svg><span><b>10개 중 ${started}개를 시작했어요</b><span class="sub" style="display:block;margin:0">프루스트 설문 ${n}/17 답함</span></span></div>
+  <a href="#glossary" class="card ring" style="text-decoration:none;color:inherit;margin-top:10px">${I("book")}<span style="flex:1"><b>용어 사전</b><span class="sub" style="display:block;margin:0">가치관 15 · 인지 영역 8 · 나침반 4의 뜻</span></span>${I("right")}</a>
   ${TOOLS.map(g=>`<div class="sec">${I(g[2])}<h2>${g[0]} · ${g[1]}</h2></div><div class="card tgroup">${g[3].map(t=>{const st=toolState(t);return`<button class="trow" data-tool="${t[0]}" ${t[4]==="wait"?'aria-disabled="true"':""}>${I(t[3])}<span class="nm"><span style="font-weight:${t[0]==="proust"?700:400}">${esc(t[1])}</span><small>${esc(t[2]||"앱에서 진행")}${t[0]==="proust"?` · ${n}/17 답함`:""}</small></span><span class="${st[1]}">${st[0]}</span></button>`}).join("")}</div>`).join("")}
   <p class="sub" style="margin-top:14px">'노션 작성 대기' 도구는 노션 페이지에 단계와 질문을 적어 주시면 열려요.</p>`;
   document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{
@@ -623,7 +682,47 @@ function proposal(p){
   }
   d.querySelector("#pm").onclick=()=>{d.remove();$("#ci").focus()};
 }
-function closeSheet(){$("#sheet").hidden=true;chat=null}
+function closeSheet(){$("#sheet").hidden=true;chat=null;document.querySelector(".panel").classList.remove("auto")}
+/* ---------- 용어 설명 시트 ---------- */
+const jw=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?"과":"와"};
+function openGloss(key){
+  const [kind,id]=key.split(":");let h="",title="뜻 보기";
+  if(kind==="v"){const v=val(id),g=GV[id],o=val(g[5]);title=v.name+" 뜻";
+    h=`<span class="kicker">가치관 · 15개 중 하나</span><div class="term">${I(v.ic)}<div><h2>${esc(v.name)}</h2><em>${esc(g[0])} · ${esc(g[1])}</em></div></div>
+    <div class="mean">${esc(g[2])}</div><div class="two"><div class="box hi"><b>갈망이 높으면</b>${esc(g[3])}</div><div class="box lo"><b>갈망이 낮으면</b>${esc(g[4])}</div></div>
+    <div class="conf">${I("chat")}<span><b>${esc(o.name)}${jw(o.name)} 헷갈린다면</b><br>${esc(g[6])}</span></div>
+    <div class="mine"><span>나의 자기평가</span><span>갈망 <b style="color:var(--terra);font-size:18px">${v.score}</b> · 실현 <b style="font-size:18px">${v.practice??"?"}</b></span></div>
+    <button class="btn line" id="gopen" style="margin-top:12px">이 가치관 카드 열기</button>`;}
+  else if(kind==="c"){const c=cog(id),g=GC[id];title=c.name+" 뜻";
+    h=`<span class="kicker">인지 영역 · 8개 중 하나</span><div class="term">${I(c.ic)}<div><h2>${esc(c.name)}</h2><em>${esc(g[0])}</em></div></div><div class="mean">${esc(g[1])}</div>
+    ${c.opts.map(o=>`<div class="ty${c.selected===o[0]?" on":""}">${I(o[1])}<span><b>${esc(o[0])}${c.selected===o[0]?'<span class="chip">✓ 지금 나</span>':""}</b>${esc(g[2][o[0]]||"")}</span></div>`).join("")}
+    <div class="mine"><span>확실성</span><span style="font-weight:700;color:var(--deep)">${esc(c.cert)}</span></div>
+    <button class="btn line" id="gopen" style="margin-top:12px">이 영역 카드 열기</button>`;}
+  else{const k=K.find(x=>x[0]===id),g=GK[id];title=k[1]+" 뜻";
+    h=`<span class="kicker">커리어 특성 나침반 · 4방향 중 하나</span><div class="term">${I("compass")}<div><h2>${esc(k[1])}</h2><em>${esc(g[0])}</em></div></div><div class="mean">${esc(g[1])}</div>
+    ${g[2].map(e=>`<div class="ty"><span><b>${esc(e[0])}</b>${esc(e[1])}</span></div>`).join("")}
+    <div class="mine"><span>지금 나</span><span style="font-weight:700;color:var(--deep)">${esc(k[3])}</span></div><p class="sub">${esc(k[4])}</p>`;}
+  $("#sheetT").textContent=title;
+  $("#sheetBody").innerHTML=`<div class="gs">${h}<p class="src">수지 웰치 『어떻게 나를 만들 것인가』의 개념을 쉬운 말로 풀었어요.</p></div>`;
+  document.querySelector(".panel").classList.add("auto");$("#sheet").hidden=false;
+  const go=$("#gopen");if(go)go.onclick=()=>{closeSheet();if(kind==="v"){open.value=id;draft=null;location.hash="values";route()}else{open.cog=id;cdraft=null;tTab="cog";location.hash="traits";route()}};
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-gl]");if(b){e.preventDefault();e.stopPropagation();openGloss(b.dataset.gl)}},true);
+/* ---------- 용어 사전 ---------- */
+let gTab="v",gQ="";
+function vGloss(){
+  $("#view").innerHTML=`<div style="display:flex;align-items:center;gap:8px"><a href="#tools" style="display:flex;align-items:center;min-height:48px;color:var(--ink)" aria-label="도구로 돌아가기">${I("back")}</a><h1>용어 사전</h1></div>
+  <p class="sub">나를 설명하는 말들을 한곳에 모았어요.</p>
+  <div class="seg" style="margin-top:14px"><button aria-pressed="${gTab==="v"}" data-g="v">가치관 15</button><button aria-pressed="${gTab==="c"}" data-g="c">인지 영역 8</button><button aria-pressed="${gTab==="k"}" data-g="k">나침반 4</button></div>
+  <input type="text" id="gq" value="${esc(gQ)}" placeholder="용어 찾기" aria-label="용어 찾기" style="margin-top:12px">
+  <div class="card" id="glist" style="margin-top:12px"></div>`;
+  const items=gTab==="v"?V.map(v=>["v:"+v.id,v.name,GV[v.id][0],GV[v.id][2]]):gTab==="c"?C.map(c=>["c:"+c.id,c.name,GC[c.id][0],GC[c.id][1]]):K.map(k=>["k:"+k[0],k[1],GK[k[0]][0],GK[k[0]][1]]);
+  const paint=()=>{const q=gQ.trim().toLowerCase(),f=items.filter(i=>!q||(i[1]+i[2]+i[3]).toLowerCase().includes(q));
+    $("#glist").innerHTML=f.length?f.map(i=>`<button class="gl" data-gl="${i[0]}"><b>${esc(i[1])}</b><em>${esc(i[2])}</em><span>${esc(i[3])}</span></button>`).join(""):`<p class="sub" style="padding:16px">찾는 용어가 없어요.</p>`};
+  paint();
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{gTab=b.dataset.g;vGloss()});
+  $("#gq").oninput=e=>{gQ=e.target.value;paint()};
+}
 $("#sheetX").onclick=closeSheet;
 
 /* ---------- 시작 ---------- */
