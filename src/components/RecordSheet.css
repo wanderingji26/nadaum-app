@@ -1,0 +1,20 @@
+/* 외부 검사 결과 기록 시트 */
+.rec-form {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-16) var(--gutter) var(--gutter);
+}
+
+.rec-form .sub {
+  margin-top: 0;
+}
+
+.rec-form label {
+  margin: var(--space-16) 0 6px;
+  font-size: var(--caption-size);
+  font-weight: 600;
+}
+
+.rec-form .btn {
+  margin-top: var(--space-24);
+}

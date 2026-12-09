@@ -1,5 +1,6 @@
 import { VALUES } from '../data/values.js'
 import { COGNITIVE } from '../data/cognitive.js'
+import { PROUST, PROUST_INIT } from '../data/proust.js'
 
 // 저장 — 1주차는 브라우저 localStorage, 2주차에 Supabase로 바꿀 때 이 파일만 고친다.
 // 모양: localStorage['nadaum'] = { values, cog, proust, tools, daily }
@@ -68,4 +69,25 @@ export function saveCognitive(id, patch) {
   const data = loadAll()
   data.cog = { ...data.cog, [id]: { ...(data.cog[id] || {}), ...patch } }
   return saveAll(data)
+}
+
+// ---------- 도구 ----------
+// 외부 검사 기록은 tools[id] = { result, date, yes, no }
+export function getToolRecords() {
+  return loadAll().tools
+}
+
+export function saveToolRecord(id, record) {
+  const data = loadAll()
+  data.tools = { ...data.tools, [id]: record }
+  return saveAll(data)
+}
+
+// 프루스트 설문: 문항 i의 답 = 처음 데이터 + 내가 고친 값 (proust[i] = { answer, reflection, clues })
+export function getProustAnswer(i) {
+  return { answer: '', reflection: '', clues: [], ...(PROUST_INIT[i] || {}), ...(loadAll().proust[i] || {}) }
+}
+
+export function countProustAnswered() {
+  return PROUST.filter((_, i) => getProustAnswer(i).answer.trim()).length
 }

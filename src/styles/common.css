@@ -307,3 +307,14 @@ input[type='text']:focus {
   font-size: var(--caption-sm-size);
   color: var(--muted);
 }
+
+/* 도구 안쪽 화면의 '← 도구' 돌아가기 */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  margin-bottom: 4px;
+  color: var(--sage-deep);
+  font-weight: 600;
+  text-decoration: none;
+}
