@@ -154,41 +154,6 @@
   quotes: none;
 }
 
-/* 지난 7일 점 */
-.home-dots {
-  display: grid;
-  grid-template-columns: 84px repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  align-items: center;
-  font-size: var(--caption-sm-size);
-}
-
-.dot {
-  width: 18px;
-  height: 18px;
-  justify-self: center;
-  border-radius: 50%;
-  border: 2px solid var(--line);
-}
-
-.dot.yes {
-  background: var(--sage-deep);
-  border-color: var(--sage-deep);
-}
-
-.dot.some {
-  background: linear-gradient(90deg, var(--sage-deep) 50%, var(--sage-tint) 50%);
-  border-color: var(--sage-deep);
-}
-
-.dot.not {
-  border-color: var(--terracotta-tint);
-}
-
-.dot.today {
-  border: 2px dashed var(--terracotta);
-}
-
 .home-cta {
   margin-top: 20px;
 }

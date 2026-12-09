@@ -3,25 +3,9 @@ import Icon from '../components/Icon.jsx'
 import CompassChart from '../components/CompassChart.jsx'
 import { VALUES } from '../data/values.js'
 import { PORTRAIT } from '../data/portrait.js'
+import WeekDots from '../components/WeekDots.jsx'
+import { getDailyAll } from '../lib/storage.js'
 import './Home.css'
-
-// 날짜 → 'YYYY-MM-DD' (오늘 기록의 키)
-const pad = (n) => String(n).padStart(2, '0')
-const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-
-// 지난 7일 점: 있었어(yes)=채움, 조금(some)=반 채움, 아직이야(not)=옅은 테두리, 오늘 빈칸=점선
-function WeekDots({ daily, field }) {
-  const dots = []
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date()
-    d.setDate(d.getDate() - i)
-    const answer = daily[dayKey(d)]?.[field]
-    const kind =
-      answer === 'yes' ? 'yes' : answer === 'some' ? 'some' : answer === 'not' ? 'not' : i === 0 ? 'today' : ''
-    dots.push(<span key={i} className={`dot ${kind}`} />)
-  }
-  return dots
-}
 
 // 책·새싹·햇살 일러스트 (작게, 장식용)
 function HeroArt() {
@@ -51,8 +35,8 @@ function HeroArt() {
 export default function Home() {
   // 점수 높은 순 4개 (같은 점수면 원래 순서 유지)
   const topValues = [...VALUES].sort((a, b) => b.score - a.score).slice(0, 4)
-  // 아직 '오늘' 기록 저장이 없어서 빈 기록. localStorage 저장을 만들면 여기로 들어온다.
-  const daily = {}
+  // 저장된 하루 기록 (오늘 화면에서 '간직하기'를 누르면 여기에 쌓인다)
+  const daily = getDailyAll()
 
   return (
     <main className="page">
@@ -118,12 +102,7 @@ export default function Home() {
         <Icon name="cal" />
         <h2>지난 7일, 나다웠던 날들</h2>
       </div>
-      <div className="home-dots">
-        <span>에이전시</span>
-        <WeekDots daily={daily} field="agency" />
-        <span>유데모니아</span>
-        <WeekDots daily={daily} field="eudemonia" />
-      </div>
+      <WeekDots daily={daily} />
 
       <Link to="/today" className="btn home-cta">
         <Icon name="book" />

@@ -1,0 +1,117 @@
+/* 오늘 화면 — docs/prototype.html의 오늘 규칙을 옮김 */
+
+.today-head {
+  position: relative;
+}
+
+.today-art {
+  position: absolute;
+  right: 0;
+  top: -6px;
+}
+
+/* 진행 막대: 테라코타 막대(도형)는 8px 높이 */
+.today-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 4px;
+  font-size: var(--caption-sm-size);
+  color: var(--muted);
+}
+
+.today-progress div {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.today-progress i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--terracotta);
+  transition: width 0.2s;
+}
+
+.today-q {
+  margin-top: var(--space-12);
+  padding: var(--space-16);
+}
+
+.today-q.on {
+  border: 2px solid var(--ink);
+}
+
+.today-k {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--caption-sm-size);
+  color: var(--muted);
+}
+
+.today-t {
+  margin: var(--space-8) 0 var(--space-12);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* 있었어 / 조금 / 아직이야 */
+.today-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.today-choices button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  font-size: var(--caption-size);
+  cursor: pointer;
+}
+
+/* 고른 답: 굵은 딥세이지 테두리 + 세이지 배경 + 굵은 글자 (색만으로 구분하지 않음) */
+.today-choices button[aria-pressed='true'] {
+  border: 2px solid var(--sage-deep);
+  background: var(--sage-tint);
+  font-weight: 600;
+}
+
+.today-lbl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-12) 0 6px;
+  font-size: var(--caption-size);
+}
+
+.today-daily {
+  background: var(--terracotta-tint);
+  border: 0;
+}
+
+.today-k-daily {
+  color: var(--terracotta-text);
+}
+
+.today-daily textarea {
+  margin-top: 0;
+}
+
+.today-legend {
+  font-size: 12px;
+}
+
+.today-save {
+  margin-top: var(--space-16);
+}

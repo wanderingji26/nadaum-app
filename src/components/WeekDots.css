@@ -1,0 +1,35 @@
+/* 지난 7일 점 — 홈·오늘 화면이 같이 씀 */
+.week-dots {
+  display: grid;
+  grid-template-columns: 84px repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+  font-size: var(--caption-sm-size);
+}
+
+.dot {
+  width: 18px;
+  height: 18px;
+  justify-self: center;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+
+.dot.yes {
+  background: var(--sage-deep);
+  border-color: var(--sage-deep);
+}
+
+.dot.some {
+  background: linear-gradient(90deg, var(--sage-deep) 50%, var(--sage-tint) 50%);
+  border-color: var(--sage-deep);
+}
+
+.dot.not {
+  /* 프로토타입의 옅은 테라코타(#D9A894)를 토큰으로 만듦 */
+  border-color: color-mix(in srgb, var(--terracotta) 60%, var(--card));
+}
+
+.dot.today {
+  border: 2px dashed var(--terracotta);
+}
