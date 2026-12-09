@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Nadaum 앱 아이콘: 네이비 바탕 + 세이지 채운 잎 + 네이비 잎맥 (디자인 토큰 ink·sage) -->
+  <rect width="512" height="512" rx="0" fill="#263D52"/>
+  <g transform="translate(256 256) scale(15) translate(-12.5 -11.5)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
+    <path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15z" fill="#A8B7A2" stroke="#A8B7A2"/>
+    <path d="M5 19l8-8" fill="none" stroke="#263D52"/>
+  </g>
+</svg>

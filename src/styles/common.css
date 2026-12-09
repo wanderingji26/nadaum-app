@@ -6,6 +6,10 @@
   margin: 0 auto;
   min-height: 100vh;
   padding: var(--gutter) var(--gutter) 104px;
+  /* 아이폰 노치·상태 표시줄 자리만큼 위를 더 띄운다 (없는 기기에선 0) */
+  padding-top: calc(var(--gutter) + env(safe-area-inset-top));
+  padding-left: calc(var(--gutter) + env(safe-area-inset-left));
+  padding-right: calc(var(--gutter) + env(safe-area-inset-right));
 }
 
 /* 한국어는 낱말 중간에서 줄이 바뀌지 않게 */
