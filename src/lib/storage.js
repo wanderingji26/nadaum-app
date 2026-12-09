@@ -91,3 +91,10 @@ export function getProustAnswer(i) {
 export function countProustAnswered() {
   return PROUST.filter((_, i) => getProustAnswer(i).answer.trim()).length
 }
+
+// 프루스트 답 저장: proust[i] = { answer, date, ... } (3주차에 followUp·reflection·clues가 더해짐)
+export function saveProustAnswer(i, patch) {
+  const data = loadAll()
+  data.proust = { ...data.proust, [i]: { ...(data.proust[i] || {}), ...patch } }
+  return saveAll(data)
+}
