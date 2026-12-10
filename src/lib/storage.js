@@ -1,8 +1,11 @@
 import { VALUES } from '../data/values.js'
 import { COGNITIVE } from '../data/cognitive.js'
 import { PROUST, PROUST_INIT } from '../data/proust.js'
+import { enqueue } from './sync.js'
 
-// 저장 — 1주차는 브라우저 localStorage, 2주차에 Supabase로 바꿀 때 이 파일만 고친다.
+// 저장 — 화면은 이 파일의 함수만 쓴다.
+// 2주차부터: 기기 안 사본(localStorage)에 바로 저장하고, 같은 내용을 서버(Supabase)에도 올린다 (sync.js).
+// 그래서 화면은 지금처럼 바로 뜨고, 비행기 모드에서도 열리며, 다른 기기와 기록이 맞춰진다.
 // 모양: localStorage['nadaum'] = { values, cog, proust, tools, daily }
 const KEY = 'nadaum'
 const EMPTY = { values: {}, cog: {}, proust: {}, tools: {}, daily: {} }
@@ -41,7 +44,9 @@ export function getDaily(key) {
 export function saveDaily(key, record) {
   const data = loadAll()
   data.daily = { ...data.daily, [key]: record }
-  return saveAll(data)
+  const ok = saveAll(data)
+  enqueue('daily', key, record)
+  return ok
 }
 
 // ---------- 가치관 ----------
@@ -54,8 +59,14 @@ export function getValues() {
 
 export function saveValue(id, patch) {
   const data = loadAll()
-  data.values = { ...data.values, [id]: { ...(data.values[id] || {}), ...patch } }
-  return saveAll(data)
+  const before = data.values[id]?.history || VALUES.find((v) => v.id === id)?.history || []
+  const next = { ...(data.values[id] || {}), ...patch }
+  data.values = { ...data.values, [id]: next }
+  const ok = saveAll(data)
+  // '마음이 지나온 길'은 새로 더해진 것만 서버에 한 줄씩 쌓는다
+  const added = patch.history ? patch.history.slice(before.length) : []
+  enqueue('values', id, next, added)
+  return ok
 }
 
 // ---------- 인지 영역 ----------
@@ -68,7 +79,9 @@ export function getCognitive() {
 export function saveCognitive(id, patch) {
   const data = loadAll()
   data.cog = { ...data.cog, [id]: { ...(data.cog[id] || {}), ...patch } }
-  return saveAll(data)
+  const ok = saveAll(data)
+  enqueue('cog', id, data.cog[id])
+  return ok
 }
 
 // ---------- 도구 ----------
@@ -80,7 +93,9 @@ export function getToolRecords() {
 export function saveToolRecord(id, record) {
   const data = loadAll()
   data.tools = { ...data.tools, [id]: record }
-  return saveAll(data)
+  const ok = saveAll(data)
+  enqueue('tools', id, record)
+  return ok
 }
 
 // 프루스트 설문: 문항 i의 답 = 처음 데이터 + 내가 고친 값 (proust[i] = { answer, reflection, clues })
@@ -96,5 +111,7 @@ export function countProustAnswered() {
 export function saveProustAnswer(i, patch) {
   const data = loadAll()
   data.proust = { ...data.proust, [i]: { ...(data.proust[i] || {}), ...patch } }
-  return saveAll(data)
+  const ok = saveAll(data)
+  enqueue('proust', i, { ...(PROUST_INIT[i] || {}), ...data.proust[i] })
+  return ok
 }
