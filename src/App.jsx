@@ -90,8 +90,10 @@ export default function App() {
   const sync = useSync(session === undefined ? undefined : (session?.user?.id ?? null))
 
   if (session === undefined) return null // 아주 잠깐 — 빈 바탕
-  // 비행기 모드 등으로 로그인을 새로 확인하지 못해도, 이 기기에서 로그인한 적이 있으면 연다
-  const signedIn = Boolean(session) || (!navigator.onLine && hasStoredLogin())
+  // 자동 로그인: 이 기기에 로그인 기록이 남아 있으면 연다.
+  // 인터넷이 없거나 느려서 로그인을 새로 확인하지 못해도 열리고, 연결되면 뒤에서 알아서 갱신된다.
+  // 로그인 기록은 '로그아웃'을 누르거나 서버가 로그인을 무효로 할 때만 지워진다.
+  const signedIn = Boolean(session) || hasStoredLogin()
   if (!signedIn) return <Login />
   if (sync.phase === 'ask') return <FirstSync count={localRecordCount()} onAnswer={sync.answer} />
   if (sync.phase === 'syncing') return null // 서버에서 받아 오는 동안 (최대 몇 초)

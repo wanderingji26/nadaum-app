@@ -2,13 +2,18 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// 빌드한 시각(한국 시간) — 도구 화면 아래 '버전'으로 보여서, 기기마다 같은 버전인지 확인한다
+const BUILD = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(5, 16).replace('-', '/')
+
 // https://vite.dev/config/
 export default defineConfig({
+  define: { __BUILD__: JSON.stringify(BUILD) },
   plugins: [
     react(),
     // PWA: 홈 화면에 추가하면 앱처럼 열리게 (앱 정보 파일 + 서비스 워커를 빌드할 때 만든다)
     VitePWA({
-      registerType: 'autoUpdate', // 새로 배포하면 다음에 열 때 자동으로 새 버전
+      registerType: 'autoUpdate', // 새로 배포하면 새 버전을 받아 바로 바꾼다 (main.jsx의 registerSW)
+      injectRegister: false, // 등록은 main.jsx에서 직접
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Nadaum',

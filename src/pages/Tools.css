@@ -129,3 +129,9 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+.tools-version {
+  width: 100%;
+  font-size: var(--caption-sm-size);
+  line-height: var(--caption-sm-line);
+}

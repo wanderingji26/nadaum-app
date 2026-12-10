@@ -31,6 +31,7 @@ function AccountLine() {
       <button type="button" className="tools-logout" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
         로그아웃
       </button>
+      <span className="tools-version">버전 {__BUILD__}</span>
     </p>
   )
 }
