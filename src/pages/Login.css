@@ -1,0 +1,81 @@
+/* 로그인 화면 — 하단 탭이 없으니 아래 여백을 줄인다 */
+.login {
+  padding-bottom: var(--space-32);
+}
+
+.login-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-top: var(--space-32);
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--sage);
+}
+
+.login-brand {
+  margin: var(--space-12) 0 var(--space-24);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  font-weight: 600;
+  color: var(--sage-deep);
+}
+
+.login-form h1 {
+  font-size: var(--key-sentence-size);
+  line-height: var(--key-sentence-line);
+}
+
+.login-label {
+  display: block;
+  margin: var(--space-24) 0 var(--space-8);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  font-weight: 600;
+}
+
+.login-form .btn {
+  margin-top: var(--space-16);
+}
+
+/* 코드 칸: 숫자가 잘 보이게 크게, 띄어서 */
+.login-code {
+  font-size: 22px !important;
+  letter-spacing: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.login-links {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+/* 글자 버튼 (보조) — 48px 터치 영역 */
+.login-text-btn {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-8);
+  border: 0;
+  background: none;
+  color: var(--sage-deep);
+  font-size: var(--caption-size);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.login-text-btn[disabled] {
+  opacity: 0.5;
+}
+
+.login-msg {
+  margin: var(--space-16) 0 0;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--sage-tint);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+}

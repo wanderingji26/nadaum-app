@@ -5,6 +5,7 @@ import RecordSheet from '../components/RecordSheet.jsx'
 import { TOOL_GROUPS, ALL_TOOLS } from '../data/tools.js'
 import { PROUST } from '../data/proust.js'
 import { getToolRecords, saveToolRecord, countProustAnswered } from '../lib/storage.js'
+import { supabase } from '../lib/supabase.js'
 import './Tools.css'
 
 // 오른쪽 꼬리표: [글자, 모양 이름]
@@ -15,6 +16,23 @@ function toolState(tool, records, proustDone) {
   }
   if (tool.mode === 'ext') return records[tool.id] ? ['기록됨', 'done'] : ['기록', 'rec']
   return ['노션 작성 대기', 'off']
+}
+
+// 맨 아래: 누구로 로그인했는지 + 로그아웃 (기기 안 기록은 지우지 않음)
+function AccountLine() {
+  const [email, setEmail] = useState('')
+  useEffect(() => {
+    supabase?.auth.getSession().then(({ data }) => setEmail(data.session?.user?.email || ''))
+  }, [])
+  if (!supabase) return null
+  return (
+    <p className="sub tools-account">
+      {email ? `${email}(으)로 로그인 중` : '로그인 중'}
+      <button type="button" className="tools-logout" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
+        로그아웃
+      </button>
+    </p>
+  )
 }
 
 // 시작한 도구 개수를 보여 주는 고리 (테라코타 = 진행)
@@ -129,6 +147,8 @@ export default function Tools() {
       ))}
 
       <p className="sub tools-note">'노션 작성 대기' 도구는 노션 페이지에 단계와 질문을 적어 주시면 열려요.</p>
+
+      <AccountLine />
 
       {recording && (
         <RecordSheet
