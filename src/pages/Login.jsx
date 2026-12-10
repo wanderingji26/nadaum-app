@@ -3,50 +3,32 @@ import Icon from '../components/Icon.jsx'
 import { supabase } from '../lib/supabase.js'
 import './Login.css'
 
-// 로그인: ① 이메일 → 메일로 6자리 코드 ② 코드 입력 → 열림
-// 메일 속 링크를 눌러도 로그인된다 (사파리에서 열 때). 홈 화면 앱에서는 코드가 편하다.
+// 로그인: 이메일 + 비밀번호 (계정은 Supabase 화면에서 나 하나만 만들어 둔다. 앱에는 가입 기능이 없다)
+// 아이폰 '암호' 자동 완성이 되도록 autocomplete를 username / current-password로 둔다.
 export default function Login() {
-  const [step, setStep] = useState('email') // 'email' | 'code'
   const [email, setEmail] = useState('')
-  const [code, setCode] = useState('')
+  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
-  const emailOk = /^\S+@\S+\.\S+$/.test(email.trim())
-  const codeOk = /^\d{6,10}$/.test(code)
+  const ready = /^\S+@\S+\.\S+$/.test(email.trim()) && password.length > 0
 
-  async function sendCode(e) {
-    e?.preventDefault()
-    if (!emailOk || busy) return
-    setBusy(true)
-    setMessage('')
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: window.location.origin },
-    })
-    setBusy(false)
-    if (error) {
-      setMessage(
-        error.status === 429
-          ? '메일을 조금 자주 보냈어. 잠시 쉬었다가 다시 해 줄래?'
-          : '메일을 보내지 못했어. 인터넷 연결을 확인하고 다시 해 줄래?',
-      )
-      return
-    }
-    setCode('')
-    setStep('code')
-    setMessage('메일을 보냈어. 받은편지함을 열어 봐.')
-  }
-
-  async function verify(e) {
+  async function signIn(e) {
     e.preventDefault()
-    if (!codeOk || busy) return
+    if (!ready || busy) return
     setBusy(true)
     setMessage('')
-    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code, type: 'email' })
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
     setBusy(false)
     // 성공하면 App이 로그인 상태를 알아채고 앱을 연다
-    if (error) setMessage('코드가 맞지 않거나 시간이 지났어. 다시 확인하거나 새로 받아 볼래?')
+    if (!error) return
+    if (error.status === 400 || error.code === 'invalid_credentials') {
+      setMessage('이메일이나 비밀번호가 맞지 않아요. 한 번 더 확인해 줄래?')
+    } else if (error.status === 429) {
+      setMessage('조금 자주 시도했어. 잠시 쉬었다가 다시 해 줄래?')
+    } else {
+      setMessage('지금은 열 수 없었어. 인터넷 연결을 확인하고 다시 해 줄래?')
+    }
   }
 
   if (!supabase) {
@@ -65,62 +47,36 @@ export default function Login() {
       </div>
       <p className="login-brand">Nadaum</p>
 
-      {step === 'email' ? (
-        <form onSubmit={sendCode} className="login-form">
-          <h1>이메일을 알려 줘</h1>
-          <p className="sub">나답게 살기를 열 수 있게 메일로 6자리 숫자를 보내 줄게. 비밀번호는 필요 없어.</p>
-          <label className="login-label" htmlFor="login-email">이메일</label>
-          <input
-            id="login-email"
-            type="text"
-            inputMode="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck="false"
-            placeholder="me@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <button type="submit" className="btn" disabled={!emailOk || busy}>
-            {busy ? '보내는 중…' : '코드 받기'}
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={verify} className="login-form">
-          <h1>메일로 보낸 6자리 숫자를 적어 줘</h1>
-          <p className="sub">{email.trim()}(으)로 보냈어. 메일 속 링크를 눌러도 열려.</p>
-          <label className="login-label" htmlFor="login-code">6자리 코드</label>
-          <input
-            id="login-code"
-            className="login-code"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={10}
-            placeholder="000000"
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-          />
-          <button type="submit" className="btn" disabled={!codeOk || busy}>
-            {busy ? '확인하는 중…' : '열기'}
-          </button>
-          <div className="login-links">
-            <button type="button" className="login-text-btn" onClick={sendCode} disabled={busy}>
-              코드 다시 보내기
-            </button>
-            <button
-              type="button"
-              className="login-text-btn"
-              onClick={() => {
-                setStep('email')
-                setMessage('')
-              }}
-            >
-              이메일 바꾸기
-            </button>
-          </div>
-        </form>
-      )}
+      <form onSubmit={signIn} className="login-form">
+        <h1>다시 만나서 반가워</h1>
+        <p className="sub">나답게 살기를 열려면 이메일과 비밀번호를 적어 줘.</p>
+
+        <label className="login-label" htmlFor="login-email">이메일</label>
+        <input
+          id="login-email"
+          type="email"
+          inputMode="email"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck="false"
+          placeholder="me@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <label className="login-label" htmlFor="login-password">비밀번호</label>
+        <input
+          id="login-password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <button type="submit" className="btn" disabled={!ready || busy}>
+          {busy ? '여는 중…' : '열기'}
+        </button>
+      </form>
 
       {message && (
         <p className="login-msg" role="status">

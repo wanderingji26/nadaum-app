@@ -39,36 +39,24 @@
   margin-top: var(--space-16);
 }
 
-/* 코드 칸: 숫자가 잘 보이게 크게, 띄어서 */
-.login-code {
-  font-size: 22px !important;
-  letter-spacing: 6px;
-  font-variant-numeric: tabular-nums;
-}
-
-.login-links {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-8);
-  margin-top: var(--space-8);
-}
-
-/* 글자 버튼 (보조) — 48px 터치 영역 */
-.login-text-btn {
+/* 이메일·비밀번호 칸: 공통 입력칸과 같은 모양 (공통 규칙은 type="text"에만 걸려 있어서) */
+.login input[type='email'],
+.login input[type='password'] {
+  width: 100%;
   min-height: var(--touch-min);
-  padding: 0 var(--space-8);
-  border: 0;
-  background: none;
-  color: var(--sage-deep);
-  font-size: var(--caption-size);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  font-size: var(--input-size);
+  line-height: var(--input-line);
 }
 
-.login-text-btn[disabled] {
-  opacity: 0.5;
+.login input[type='email']:focus,
+.login input[type='password']:focus {
+  outline: none;
+  border: 2px solid var(--ink);
+  padding: 10px 12px;
 }
 
 .login-msg {
