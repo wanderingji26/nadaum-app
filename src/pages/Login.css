@@ -76,6 +76,25 @@
   color: var(--muted);
 }
 
+/* 가입 화면 맨 위 안내 상자 */
+.login-guide {
+  margin: 0 0 var(--space-16);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--sage-tint);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+}
+
+/* 로그인 화면 아래 짧은 안내 한 줄 */
+.login-note {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: var(--caption-sm-size);
+  line-height: var(--caption-sm-line);
+  color: var(--muted);
+}
+
 /* 로그인 ↔ 가입 바꾸기: 글자 버튼 (누르는 영역은 48px) */
 .login-switch {
   display: flex;

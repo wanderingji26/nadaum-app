@@ -10,11 +10,11 @@ import './Login.css'
 const EMAIL_OK = (v) => /^\S+@\S+\.\S+$/.test(v.trim())
 
 const SIGNUP_MESSAGES = {
-  bad_code: '초대 코드가 맞지 않아요. 알려 준 사람에게 한 번 더 확인해 줄래?',
-  exists: '이미 가입한 이메일이야. 아래 로그인으로 들어와 줘.',
-  weak_password: '비밀번호는 6자 이상으로 정해 줘.',
-  bad_email: '이메일 주소를 한 번 더 확인해 줄래?',
-  code_required: '초대 코드가 필요해. 알려 준 사람에게 받은 코드를 적어 줘.',
+  bad_code: '초대 코드가 맞지 않아요. 알려 준 사람에게 한 번 더 확인해 주세요.',
+  exists: '이미 가입한 이메일이에요. 아래 로그인으로 들어와 주세요.',
+  weak_password: '비밀번호는 6자 이상으로 정해 주세요.',
+  bad_email: '이메일 주소를 한 번 더 확인해 주세요.',
+  code_required: '초대 코드가 필요해요. 알려 준 사람에게 받은 코드를 적어 주세요.',
 }
 
 export default function Login() {
@@ -37,9 +37,9 @@ export default function Login() {
   }
 
   function loginMessage(error) {
-    if (error.status === 400 || error.code === 'invalid_credentials') return '이메일이나 비밀번호가 맞지 않아요. 한 번 더 확인해 줄래?'
-    if (error.status === 429) return '조금 자주 시도했어. 잠시 쉬었다가 다시 해 줄래?'
-    return '지금은 열 수 없었어. 인터넷 연결을 확인하고 다시 해 줄래?'
+    if (error.status === 400 || error.code === 'invalid_credentials') return '이메일이나 비밀번호가 맞지 않아요. 한 번 더 확인해 주세요.'
+    if (error.status === 429) return '너무 자주 시도했어요. 잠시 뒤에 다시 해 주세요.'
+    return '지금은 열 수 없었어요. 인터넷 연결을 확인하고 다시 해 주세요.'
   }
 
   async function signIn() {
@@ -60,7 +60,7 @@ export default function Login() {
         reason = ''
       }
       if (reason === 'code_required' || reason === 'bad_code') setNeedCode(true)
-      setMessage(SIGNUP_MESSAGES[reason] || '지금은 가입할 수 없었어. 인터넷 연결을 확인하고 다시 해 줄래?')
+      setMessage(SIGNUP_MESSAGES[reason] || '지금은 가입할 수 없었어요. 인터넷 연결을 확인하고 다시 해 주세요.')
       return
     }
     // 가입이 끝났으니 같은 이메일·비밀번호로 바로 들어간다
@@ -93,10 +93,18 @@ export default function Login() {
       <p className="login-brand">Nadaum</p>
 
       <form onSubmit={submit} className="login-form">
-        <h1>{signup ? '처음 만나서 반가워' : '다시 만나서 반가워'}</h1>
+        <h1>{signup ? '처음 만나서 반가워요' : '다시 만나서 반가워요'}</h1>
         <p className="sub">
-          {signup ? '앞으로 쓸 이메일과 비밀번호를 정해 줘.' : '나답게 살기를 열려면 이메일과 비밀번호를 적어 줘.'}
+          {signup ? '앞으로 쓸 이메일과 비밀번호를 정해 주세요.' : '나답게 살기를 열려면 이메일과 비밀번호를 적어 주세요.'}
         </p>
+
+        {signup && (
+          <p className="login-guide">
+            이메일과 비밀번호는 직접 정해요.
+            <br />
+            비밀번호를 잊으면 찾기 어려우니 실제로 쓰는 메일로 적어 주세요.
+          </p>
+        )}
 
         {signup && needCode && (
           <>
@@ -107,11 +115,11 @@ export default function Login() {
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck="false"
-              placeholder="받은 코드를 적어 줘"
+              placeholder="받은 코드를 적어 주세요"
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
-            <p className="login-hint">나답게 살기를 알려 준 사람에게 받은 코드야.</p>
+            <p className="login-hint">나답게 살기를 알려 준 사람에게 받은 코드예요.</p>
           </>
         )}
 
@@ -136,7 +144,7 @@ export default function Login() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        {signup && <p className="login-hint">6자 이상으로 정해 줘.</p>}
+        {signup && <p className="login-hint">6자 이상으로 정해 주세요.</p>}
 
         <button type="submit" className="btn" disabled={!ready || busy}>
           {busy ? (signup ? '만드는 중…' : '여는 중…') : signup ? '가입하고 바로 시작하기' : '열기'}
@@ -150,11 +158,12 @@ export default function Login() {
       )}
 
       <p className="login-switch">
-        {signup ? '이미 계정이 있어?' : '처음이야?'}
+        {signup ? '이미 계정이 있나요?' : '처음이신가요?'}
         <button type="button" onClick={() => switchMode(signup ? 'login' : 'signup')}>
           {signup ? '로그인' : '가입하기'}
         </button>
       </p>
+      {!signup && <p className="login-note">가입할 때 정한 이메일과 비밀번호로 들어오면 돼요.</p>}
     </main>
   )
 }
