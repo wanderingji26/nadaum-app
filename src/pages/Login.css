@@ -78,7 +78,7 @@
 
 /* 가입 화면 맨 위 안내 상자 */
 .login-guide {
-  margin: 0 0 var(--space-16);
+  margin: var(--space-16) 0;
   padding: var(--space-12) var(--space-16);
   border-radius: var(--radius-control);
   background: var(--sage-tint);
