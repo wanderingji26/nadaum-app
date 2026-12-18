@@ -4,7 +4,8 @@ import { supabase } from '../lib/supabase.js'
 import './Login.css'
 
 // 로그인: 이메일 + 비밀번호
-// 가입: 초대 코드 + 이메일 + 비밀번호 → 서버 함수(supabase/functions/signup)가 메일 확인 없이 계정을 만들고, 곧바로 로그인한다.
+// 가입: 이메일 + 비밀번호 → 서버 함수(supabase/functions/signup)가 메일 확인 없이 계정을 만들고, 곧바로 로그인한다.
+// 초대 코드 칸은 평소엔 숨겨 두고, Supabase에 INVITE_CODE를 적어 두면 서버가 '코드 필요'라고 답할 때 나타난다.
 // 아이폰 '암호' 자동 완성이 되도록 autocomplete를 username / current-password(가입은 new-password)로 둔다.
 const EMAIL_OK = (v) => /^\S+@\S+\.\S+$/.test(v.trim())
 
@@ -13,12 +14,13 @@ const SIGNUP_MESSAGES = {
   exists: '이미 가입한 이메일이야. 아래 로그인으로 들어와 줘.',
   weak_password: '비밀번호는 6자 이상으로 정해 줘.',
   bad_email: '이메일 주소를 한 번 더 확인해 줄래?',
-  not_configured: '아직 가입을 받을 준비가 안 됐어. 알려 준 사람에게 말해 줄래?',
+  code_required: '초대 코드가 필요해. 알려 준 사람에게 받은 코드를 적어 줘.',
 }
 
 export default function Login() {
   const [mode, setMode] = useState('login') // 'login' | 'signup'
   const [code, setCode] = useState('')
+  const [needCode, setNeedCode] = useState(false) // 서버가 초대 코드를 요구하면 칸을 보여 준다
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -26,7 +28,7 @@ export default function Login() {
 
   const signup = mode === 'signup'
   const ready = signup
-    ? code.trim().length > 0 && EMAIL_OK(email) && password.length >= 6
+    ? (!needCode || code.trim().length > 0) && EMAIL_OK(email) && password.length >= 6
     : EMAIL_OK(email) && password.length > 0
 
   function switchMode(next) {
@@ -57,6 +59,7 @@ export default function Login() {
       } catch {
         reason = ''
       }
+      if (reason === 'code_required' || reason === 'bad_code') setNeedCode(true)
       setMessage(SIGNUP_MESSAGES[reason] || '지금은 가입할 수 없었어. 인터넷 연결을 확인하고 다시 해 줄래?')
       return
     }
@@ -95,7 +98,7 @@ export default function Login() {
           {signup ? '앞으로 쓸 이메일과 비밀번호를 정해 줘.' : '나답게 살기를 열려면 이메일과 비밀번호를 적어 줘.'}
         </p>
 
-        {signup && (
+        {signup && needCode && (
           <>
             <label className="login-label" htmlFor="login-code">초대 코드</label>
             <input

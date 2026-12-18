@@ -3,7 +3,7 @@
 수지 웰치의 『어떻게 나를 만들 것인가』 틀(15가지 가치관, 8가지 인지 영역, 커리어 특성 나침반)로
 **가치관·적성·성격을 스스로 정의하고, 매일 그 기준으로 하루를 돌아보는 개인용 웹앱(PWA)**이다.
 
-- 사용자는 **나**와, 초대 코드를 받은 **지인**. 아이폰·아이패드·Mac 랩탑에서 같은 기록을 본다.
+- 사용자는 **나**와 가입한 **지인**. 아이폰·아이패드·Mac 랩탑에서 같은 기록을 본다.
 - 지금은 MVP 전 단계의 '나 맞춤' 시제품이다. 결제, 공유 기능은 만들지 않는다. 각자의 기록은 RLS로 본인만 본다.
 - 처음 데이터(`src/data/`)는 내 자기평가다. 지인 계정(가입 때 `fresh_start` 표시)은 빈 기록으로 시작한다 (`src/lib/account.js`).
 
@@ -27,7 +27,7 @@
 | 스타일 | 일반 CSS + CSS 변수(`src/styles/tokens.css`). **Tailwind·UI 라이브러리 쓰지 않음** |
 | 글꼴 | `pretendard` npm 패키지 |
 | 데이터 | 1주차 localStorage → 2주차부터 **Supabase** (Postgres + RLS) |
-| 로그인 | Supabase 이메일 + 비밀번호. 가입은 초대 코드 확인 후 서버 함수 `supabase/functions/signup`이 메일 확인 없이 계정을 만든다 (코드는 Supabase 비밀값 `INVITE_CODE`) |
+| 로그인 | Supabase 이메일 + 비밀번호. 가입은 서버 함수 `supabase/functions/signup`이 메일 확인 없이 계정을 만든다. Supabase 비밀값 `INVITE_CODE`를 적으면 초대 코드가 있어야 가입된다 (지금은 비워 둠) |
 | AI | Claude API를 **Vercel 서버 함수** `api/coach.js`에서만 호출 |
 | 배포 | GitHub → Vercel 자동 배포 |
 

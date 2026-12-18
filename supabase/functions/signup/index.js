@@ -1,6 +1,6 @@
 // 회원가입 서버 함수 (Supabase Edge Function)
 // 앱의 가입 화면이 { email, password, code }를 보내면:
-// 1) 초대 코드가 맞는지 확인한다 (코드는 Supabase 비밀값 INVITE_CODE에 있다. 앱 코드에는 없다)
+// 1) Supabase 비밀값 INVITE_CODE가 있을 때만 초대 코드가 맞는지 확인한다 (비워 두면 누구나 가입)
 // 2) 메일 확인을 마친 계정으로 바로 만든다 → 앱이 곧바로 그 이메일·비밀번호로 로그인한다
 // 3) 새 계정에는 fresh_start 표시를 붙인다 → 앱이 '빈 기록'으로 시작한다 (내 계정에는 없음)
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -29,8 +29,7 @@ Deno.serve(async (req) => {
   const code = String(body?.code || '').trim()
 
   const invite = (Deno.env.get('INVITE_CODE') || '').trim()
-  if (!invite) return answer(503, { error: 'not_configured' })
-  if (code.toUpperCase() !== invite.toUpperCase()) return answer(403, { error: 'bad_code' })
+  if (invite && code.toUpperCase() !== invite.toUpperCase()) return answer(403, { error: code ? 'bad_code' : 'code_required' })
   if (!/^\S+@\S+\.\S+$/.test(email)) return answer(400, { error: 'bad_email' })
   if (password.length < 6) return answer(400, { error: 'weak_password' })
 
