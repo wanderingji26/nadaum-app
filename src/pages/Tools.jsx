@@ -78,7 +78,7 @@ export default function Tools() {
     const ok = saveToolRecord(recording.id, rec)
     setRecords(getToolRecords())
     setRecording(null)
-    setToast(ok ? '기록했어요' : '저장이 잘 안 됐어요. 한 번 더 눌러 줄래?')
+    setToast(ok ? '기록했어요' : '저장이 잘 안 됐어요. 한 번 더 눌러 주세요.')
   }
 
   return (

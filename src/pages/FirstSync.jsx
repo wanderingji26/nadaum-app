@@ -10,12 +10,12 @@ export default function FirstSync({ count, onAnswer }) {
       </div>
       <p className="login-brand">Nadaum</p>
 
-      <h1 className="first-sync-title">이 기기에 적어 둔 기록 {count}개를 서버에 올릴까?</h1>
+      <h1 className="first-sync-title">이 기기에 적어 둔 기록 {count}개를 서버에 올릴까요?</h1>
       <p className="sub">
-        올리면 아이폰·아이패드·Mac 어디서 열어도 같은 기록이 보여. 이미 서버에 있는 기록과 겹치면 이 기기 것이 남아.
+        올리면 아이폰·아이패드·Mac 어디서 열어도 같은 기록이 보여요. 이미 서버에 있는 기록과 겹치면 이 기기 것이 남아요.
       </p>
       <p className="sub">
-        시험 삼아 적은 기록이라면 올리지 않아도 돼. 그럼 서버 기록만 보이고, 이 기기 기록은 지우지 않고 따로 보관해 둘게.
+        시험 삼아 적은 기록이라면 올리지 않아도 돼요. 그럼 서버 기록만 보이고, 이 기기 기록은 지우지 않고 따로 보관해 둘게요.
       </p>
 
       <div className="first-sync-actions">

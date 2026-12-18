@@ -10,9 +10,9 @@ const EMPTY = { agency: null, agencyNote: '', eudemonia: null, eudNote: '', dail
 
 // 있었어 / 조금 / 아직이야 — 모양(채움·반·빈 원)과 글자로 구분
 const CHOICES = [
-  { value: 'yes', label: '있었어' },
+  { value: 'yes', label: '있었어요' },
   { value: 'some', label: '조금' },
-  { value: 'not', label: '아직이야' },
+  { value: 'not', label: '아직이에요' },
 ]
 
 function ChoiceMark({ value }) {
@@ -63,7 +63,7 @@ export default function Today() {
   function keep() {
     const ok = saveDaily(key, { ...record, question })
     setDaily(getDailyAll())
-    setToast(ok ? '오늘의 나를 간직했어요' : '저장이 잘 안 됐어요. 한 번 더 눌러 줄래?')
+    setToast(ok ? '오늘의 나를 간직했어요' : '저장이 잘 안 됐어요. 한 번 더 눌러 주세요.')
   }
 
   // 알림은 1.8초 뒤 사라짐
@@ -101,10 +101,10 @@ export default function Today() {
           <Icon name="compass" />
           에이전시 · 중심 가치
         </span>
-        <div className="today-t">오늘, 누군가의 기대가 아니라 내 마음이 고른 순간이 있었어?</div>
+        <div className="today-t">오늘, 누군가의 기대가 아니라 내 마음이 고른 순간이 있었나요?</div>
         <Choices name="에이전시" value={record.agency} onChange={(v) => set('agency', v)} />
         <label className="today-lbl" htmlFor="agency-note">
-          그 순간을 한 줄로 남겨 볼까?
+          그 순간을 한 줄로 남겨 볼까요?
         </label>
         <input
           id="agency-note"
@@ -120,7 +120,7 @@ export default function Today() {
           <Icon name="heart" />
           유데모니아 · 중심 가치
         </span>
-        <div className="today-t">오늘 나를 위해 잘 먹고, 쉬고, 즐긴 시간이 있었어?</div>
+        <div className="today-t">오늘 나를 위해 잘 먹고, 쉬고, 즐긴 시간이 있었나요?</div>
         <Choices name="유데모니아" value={record.eudemonia} onChange={(v) => set('eudemonia', v)} />
         <label className="today-lbl" htmlFor="eud-note">
           나를 돌본 작은 장면
@@ -154,7 +154,7 @@ export default function Today() {
         <h2>지난 7일, 내가 걸어온 리듬</h2>
       </div>
       <WeekDots daily={daily} />
-      <p className="sub today-legend">● 있었어 · 반원 조금 · ○ 아직이야 · 점선 오늘</p>
+      <p className="sub today-legend">● 있었어요 · 반원 조금 · ○ 아직이에요 · 점선 오늘</p>
 
       <button type="button" className="btn today-save" onClick={keep}>
         <Icon name="mark" />

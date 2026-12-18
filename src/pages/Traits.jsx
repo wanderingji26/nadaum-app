@@ -27,7 +27,7 @@ function OpenArea({ area, scroll, onClose, onSaved, onInfo }) {
       { selected: draft.selected, cert: draft.cert, note: '직접 고침', date: shortDate() },
     ]
     const ok = saveCognitive(area.id, { ...draft, history })
-    onSaved(ok ? '이대로 간직했어요' : '저장이 잘 안 됐어요. 한 번 더 눌러 줄래?')
+    onSaved(ok ? '이대로 간직했어요' : '저장이 잘 안 됐어요. 한 번 더 눌러 주세요.')
   }
 
   return (
@@ -46,7 +46,7 @@ function OpenArea({ area, scroll, onClose, onSaved, onInfo }) {
           뜻과 유형 3개 비교해 보기
         </InfoButton>
 
-        <div className="tlbl">가장 나와 닮은 모습은?</div>
+        <div className="tlbl">가장 나와 닮은 모습은 무엇인가요?</div>
         <div className="tiles" role="group" aria-label="유형">
           {area.types.map((t) => (
             <button

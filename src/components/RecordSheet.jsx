@@ -27,10 +27,10 @@ export default function RecordSheet({ tool, saved, onClose, onSave }) {
         <label htmlFor="rec-date">검사한 날</label>
         <input id="rec-date" type="text" value={rec.date} onChange={set('date')} />
 
-        <label htmlFor="rec-yes">'맞아, 이게 나야' 싶은 부분과 그걸 보여 주는 최근 장면</label>
+        <label htmlFor="rec-yes">'맞아, 이게 나예요' 싶은 부분과 그걸 보여 주는 최근 장면</label>
         <textarea id="rec-yes" rows="3" value={rec.yes} onChange={set('yes')} />
 
-        <label htmlFor="rec-no">'이건 내가 아닌데' 싶은 부분, 왜 그렇게 느껴져?</label>
+        <label htmlFor="rec-no">'이건 내가 아닌데' 싶은 부분, 왜 그렇게 느껴지나요?</label>
         <textarea id="rec-no" rows="3" value={rec.no} onChange={set('no')} />
 
         <button type="submit" className="btn">

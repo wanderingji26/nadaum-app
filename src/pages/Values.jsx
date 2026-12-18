@@ -35,7 +35,7 @@ function OpenCard({ value, scroll, onClose, onSaved, onInfo }) {
       ? [...history, { score: draft.score, practice: draft.practice, note: '직접 고침', date: shortDate() }]
       : history
     const ok = saveValue(value.id, { ...draft, history: nextHistory })
-    onSaved(ok ? '이대로 간직했어요' : '저장이 잘 안 됐어요. 한 번 더 눌러 줄래?')
+    onSaved(ok ? '이대로 간직했어요' : '저장이 잘 안 됐어요. 한 번 더 눌러 주세요.')
   }
 
   return (
@@ -54,7 +54,7 @@ function OpenCard({ value, scroll, onClose, onSaved, onInfo }) {
 
       <div className="vbody">
         <InfoButton variant="link" onClick={onInfo}>
-          {value.name}, 어떤 뜻일까?
+          {value.name}, 어떤 뜻일까요?
         </InfoButton>
         <div className="meter">
           <span>얼마나 바라나요 · 갈망</span>
@@ -76,7 +76,7 @@ function OpenCard({ value, scroll, onClose, onSaved, onInfo }) {
         )}
 
         <label className="vlbl" htmlFor={`reason-${value.id}`}>
-          <Icon name="leaf" />왜 이만큼 바라게 되었을까?
+          <Icon name="leaf" />왜 이만큼 바라게 되었을까요?
         </label>
         <textarea
           id={`reason-${value.id}`}
