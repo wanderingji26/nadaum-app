@@ -11,6 +11,7 @@ import Glossary from './pages/Glossary.jsx'
 import Login from './pages/Login.jsx'
 import FirstSync from './pages/FirstSync.jsx'
 import { supabase, hasStoredLogin } from './lib/supabase.js'
+import { rememberAccount } from './lib/account.js'
 import { flush, pull, isFirstSync, markSynced, localRecordCount, queueAllLocal, setAsideLocal } from './lib/sync.js'
 
 // 로그인 상태: undefined = 확인 중, null = 로그인 안 함, 객체 = 로그인함
@@ -22,8 +23,13 @@ function useSession() {
       setSession(null)
       return
     }
-    supabase.auth.getSession().then(({ data }) => setSession(data.session ?? null))
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next ?? null))
+    // 지인 계정 ↔ 내 계정이 바뀌었으면 처음 데이터를 새로 읽도록 한 번 새로 연다 (lib/account.js)
+    const take = (next) => {
+      if (rememberAccount(next)) window.location.reload()
+      else setSession(next ?? null)
+    }
+    supabase.auth.getSession().then(({ data }) => take(data.session))
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => take(next))
     return () => data.subscription.unsubscribe()
   }, [])
 

@@ -68,6 +68,39 @@
   line-height: var(--caption-line);
 }
 
+/* 입력칸 아래 짧은 안내 (가입 화면) */
+.login-hint {
+  margin: var(--space-8) 0 0;
+  font-size: var(--caption-sm-size);
+  line-height: var(--caption-sm-line);
+  color: var(--muted);
+}
+
+/* 로그인 ↔ 가입 바꾸기: 글자 버튼 (누르는 영역은 48px) */
+.login-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: var(--space-16) 0 0;
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+  color: var(--muted);
+}
+
+.login-switch button {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-8);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
 /* 처음 한 번 묻는 화면 (FirstSync) */
 .first-sync-title {
   font-size: var(--key-sentence-size);

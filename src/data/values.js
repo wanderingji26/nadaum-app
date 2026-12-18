@@ -1,7 +1,8 @@
 // 가치관 15개 — docs/prototype.html·self-definition-data.json에서 옮김.
 // score = 갈망(1–7, 자기평가), practice = 실현(아직 없으면 null)
 // opening·tradeoff = AI와 들여다볼 때 쓰는 첫 질문과 맞바꾸기 질문
-export const VALUES = [
+import { isFreshStart } from '../lib/account.js'
+const MINE = [
   {
     "id": "agency",
     "name": "에이전시",
@@ -308,3 +309,8 @@ export const VALUES = [
     "tradeoff": "많은 사람이 나를 알아보는 삶과, 주변 몇 명만 나를 깊이 아는 삶 중 어느 쪽이 끌려?"
   }
 ]
+
+// 새로 가입한 지인 계정은 내 점수·이유·지나온 길 없이 빈 칸으로 시작한다 (lib/account.js)
+export const VALUES = isFreshStart()
+  ? MINE.map((v) => ({ ...v, score: null, practice: null, reason: '', counter: '', history: [] }))
+  : MINE

@@ -59,7 +59,7 @@ function OpenCard({ value, scroll, onClose, onSaved, onInfo }) {
         <div className="meter">
           <span>얼마나 바라나요 · 갈망</span>
           <em>
-            {draft.score} <small>/ 7</small>
+            {draft.score ?? '?'} <small>/ 7</small>
           </em>
         </div>
         <SevenCells label="갈망 점수" tone="desire" value={draft.score} onChange={(n) => set('score', n)} />
@@ -151,7 +151,7 @@ export default function Values() {
   }, [toast])
 
   const list = [...values].sort(
-    sort === 'score' ? (a, b) => b.score - a.score : (a, b) => a.name.localeCompare(b.name, 'ko'),
+    sort === 'score' ? (a, b) => (b.score ?? 0) - (a.score ?? 0) : (a, b) => a.name.localeCompare(b.name, 'ko'),
   )
 
   function openCard(id) {
@@ -212,7 +212,7 @@ export default function Values() {
                 onClick={() => openCard(v.id)}
               >
                 <span className="vshort">{v.short}</span>
-                <span className="vscore">{v.score}</span>
+                <span className="vscore">{v.score ?? '?'}</span>
                 <Icon name="down" />
               </button>
             </div>

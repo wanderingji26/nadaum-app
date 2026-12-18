@@ -51,7 +51,7 @@ function ValueMeaning({ value, values, onOpenCard }) {
       <div className="g-mine">
         <span>나의 자기평가</span>
         <span>
-          갈망 <b className="g-num">{value.score}</b> · 실현 <b className="g-num-plain">{value.practice ?? '?'}</b>
+          갈망 <b className="g-num">{value.score ?? '?'}</b> · 실현 <b className="g-num-plain">{value.practice ?? '?'}</b>
         </span>
       </div>
       <button type="button" className="btn btn-line g-open" onClick={onOpenCard}>

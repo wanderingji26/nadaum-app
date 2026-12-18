@@ -3,32 +3,74 @@ import Icon from '../components/Icon.jsx'
 import { supabase } from '../lib/supabase.js'
 import './Login.css'
 
-// 로그인: 이메일 + 비밀번호 (계정은 Supabase 화면에서 나 하나만 만들어 둔다. 앱에는 가입 기능이 없다)
-// 아이폰 '암호' 자동 완성이 되도록 autocomplete를 username / current-password로 둔다.
+// 로그인: 이메일 + 비밀번호
+// 가입: 초대 코드 + 이메일 + 비밀번호 → 서버 함수(supabase/functions/signup)가 메일 확인 없이 계정을 만들고, 곧바로 로그인한다.
+// 아이폰 '암호' 자동 완성이 되도록 autocomplete를 username / current-password(가입은 new-password)로 둔다.
+const EMAIL_OK = (v) => /^\S+@\S+\.\S+$/.test(v.trim())
+
+const SIGNUP_MESSAGES = {
+  bad_code: '초대 코드가 맞지 않아요. 알려 준 사람에게 한 번 더 확인해 줄래?',
+  exists: '이미 가입한 이메일이야. 아래 로그인으로 들어와 줘.',
+  weak_password: '비밀번호는 6자 이상으로 정해 줘.',
+  bad_email: '이메일 주소를 한 번 더 확인해 줄래?',
+  not_configured: '아직 가입을 받을 준비가 안 됐어. 알려 준 사람에게 말해 줄래?',
+}
+
 export default function Login() {
+  const [mode, setMode] = useState('login') // 'login' | 'signup'
+  const [code, setCode] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
-  const ready = /^\S+@\S+\.\S+$/.test(email.trim()) && password.length > 0
+  const signup = mode === 'signup'
+  const ready = signup
+    ? code.trim().length > 0 && EMAIL_OK(email) && password.length >= 6
+    : EMAIL_OK(email) && password.length > 0
 
-  async function signIn(e) {
+  function switchMode(next) {
+    setMode(next)
+    setMessage('')
+  }
+
+  function loginMessage(error) {
+    if (error.status === 400 || error.code === 'invalid_credentials') return '이메일이나 비밀번호가 맞지 않아요. 한 번 더 확인해 줄래?'
+    if (error.status === 429) return '조금 자주 시도했어. 잠시 쉬었다가 다시 해 줄래?'
+    return '지금은 열 수 없었어. 인터넷 연결을 확인하고 다시 해 줄래?'
+  }
+
+  async function signIn() {
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    // 성공하면 App이 로그인 상태를 알아채고 앱을 연다
+    if (error) setMessage(loginMessage(error))
+  }
+
+  async function signUp() {
+    const { error } = await supabase.functions.invoke('signup', {
+      body: { code: code.trim(), email: email.trim(), password },
+    })
+    if (error) {
+      let reason = ''
+      try {
+        reason = (await error.context.json()).error
+      } catch {
+        reason = ''
+      }
+      setMessage(SIGNUP_MESSAGES[reason] || '지금은 가입할 수 없었어. 인터넷 연결을 확인하고 다시 해 줄래?')
+      return
+    }
+    // 가입이 끝났으니 같은 이메일·비밀번호로 바로 들어간다
+    await signIn()
+  }
+
+  async function submit(e) {
     e.preventDefault()
     if (!ready || busy) return
     setBusy(true)
     setMessage('')
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    await (signup ? signUp() : signIn())
     setBusy(false)
-    // 성공하면 App이 로그인 상태를 알아채고 앱을 연다
-    if (!error) return
-    if (error.status === 400 || error.code === 'invalid_credentials') {
-      setMessage('이메일이나 비밀번호가 맞지 않아요. 한 번 더 확인해 줄래?')
-    } else if (error.status === 429) {
-      setMessage('조금 자주 시도했어. 잠시 쉬었다가 다시 해 줄래?')
-    } else {
-      setMessage('지금은 열 수 없었어. 인터넷 연결을 확인하고 다시 해 줄래?')
-    }
   }
 
   if (!supabase) {
@@ -47,9 +89,28 @@ export default function Login() {
       </div>
       <p className="login-brand">Nadaum</p>
 
-      <form onSubmit={signIn} className="login-form">
-        <h1>다시 만나서 반가워</h1>
-        <p className="sub">나답게 살기를 열려면 이메일과 비밀번호를 적어 줘.</p>
+      <form onSubmit={submit} className="login-form">
+        <h1>{signup ? '처음 만나서 반가워' : '다시 만나서 반가워'}</h1>
+        <p className="sub">
+          {signup ? '앞으로 쓸 이메일과 비밀번호를 정해 줘.' : '나답게 살기를 열려면 이메일과 비밀번호를 적어 줘.'}
+        </p>
+
+        {signup && (
+          <>
+            <label className="login-label" htmlFor="login-code">초대 코드</label>
+            <input
+              id="login-code"
+              type="text"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck="false"
+              placeholder="받은 코드를 적어 줘"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+            <p className="login-hint">나답게 살기를 알려 준 사람에게 받은 코드야.</p>
+          </>
+        )}
 
         <label className="login-label" htmlFor="login-email">이메일</label>
         <input
@@ -68,13 +129,14 @@ export default function Login() {
         <input
           id="login-password"
           type="password"
-          autoComplete="current-password"
+          autoComplete={signup ? 'new-password' : 'current-password'}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        {signup && <p className="login-hint">6자 이상으로 정해 줘.</p>}
 
         <button type="submit" className="btn" disabled={!ready || busy}>
-          {busy ? '여는 중…' : '열기'}
+          {busy ? (signup ? '만드는 중…' : '여는 중…') : signup ? '가입하고 바로 시작하기' : '열기'}
         </button>
       </form>
 
@@ -83,6 +145,13 @@ export default function Login() {
           {message}
         </p>
       )}
+
+      <p className="login-switch">
+        {signup ? '이미 계정이 있어?' : '처음이야?'}
+        <button type="button" onClick={() => switchMode(signup ? 'login' : 'signup')}>
+          {signup ? '로그인' : '가입하기'}
+        </button>
+      </p>
     </main>
   )
 }

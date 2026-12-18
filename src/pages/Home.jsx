@@ -33,7 +33,7 @@ function HeroArt() {
 
 export default function Home() {
   // 점수 높은 순 4개 (같은 점수면 원래 순서 유지)
-  const topValues = getValues().sort((a, b) => b.score - a.score).slice(0, 4)
+  const topValues = getValues().sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 4)
   // 저장된 하루 기록 (오늘 화면에서 '간직하기'를 누르면 여기에 쌓인다)
   const daily = getDailyAll()
 
@@ -66,7 +66,7 @@ export default function Home() {
             <span>
               <b>
                 {v.name}
-                <em>{v.score}</em>
+                <em>{v.score ?? '?'}</em>
               </b>
               <span>{v.short}</span>
             </span>

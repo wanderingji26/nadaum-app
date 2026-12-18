@@ -1,6 +1,7 @@
 // 커리어 특성 나침반 4방향 — docs/prototype.html에서 옮김.
 // strength = 0~1 (나침반 그림에서 가운데로부터의 거리)
-export const COMPASS = [
+import { isFreshStart } from '../lib/account.js'
+const MINE = [
   {
     "dir": "W",
     "label": "서 · 탐구성",
@@ -34,3 +35,8 @@ export const COMPASS = [
     "unknown": "회복탄력성 등은 더 살펴봐야 해요."
   }
 ]
+
+// 새로 가입한 지인 계정은 아직 단서가 없는 나침반으로 시작한다 (lib/account.js)
+export const COMPASS = isFreshStart()
+  ? MINE.map((k) => ({ ...k, strength: 0, status: '아직 몰라요', seen: '아직 모인 단서가 없어요.', unknown: '도구와 오늘 기록을 채우면 조금씩 보여요.' }))
+  : MINE

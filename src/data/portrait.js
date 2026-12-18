@@ -1,5 +1,6 @@
 // 자화상 — docs/prototype.html 홈 화면 문구에서 옮김
-export const PORTRAIT = {
+import { isFreshStart } from '../lib/account.js'
+const MINE = {
   tag: '탐색 중인 나의 자화상',
   sentence: '내 삶을 내가 정하고 나를 돌보는 사람',
   sub: '지금까지의 경험으로 그려본 나',
@@ -12,3 +13,14 @@ export const PORTRAIT = {
     { strong: '대담성·안정성', text: '탐색 중', tone: 'line' },
   ],
 }
+
+// 새로 가입한 지인 계정은 빈 자화상으로 시작한다 (lib/account.js)
+export const PORTRAIT = isFreshStart()
+  ? {
+      tag: '나의 자화상',
+      sentence: '아직 그리는 중인 나',
+      sub: '가치관과 도구를 채우면 조금씩 선명해져요',
+      compassTags: [],
+      tension: '나의 가치관을 채우면, 지켜볼 간격이 보여요',
+    }
+  : MINE

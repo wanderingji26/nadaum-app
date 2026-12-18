@@ -1,5 +1,6 @@
 // 프루스트 설문 17문항 (책 부록 3) — docs/prototype.html에서 옮김.
 // 공개 MVP로 갈 때는 직접 쓴 문장으로 바꿔야 한다 (CLAUDE.md 말투 규칙).
+import { isFreshStart } from '../lib/account.js'
 export const PROUST = [
   "가장 살고 싶은 곳은 어디인가?",
   "가장 좋아하는 덕목은 무엇인가?",
@@ -21,7 +22,7 @@ export const PROUST = [
 ]
 
 // 이미 답해 둔 문항 (문항 번호 0부터): { answer, reflection, clues }
-export const PROUST_INIT = {
+const MINE_INIT = {
   "0": {
     "answer": "나는 깨끗하고 운동하기 좋은 도시에서 살고 싶다. 취향대로 세련되게 입고, 독서·운동·소셜 활동을 즐기며, 여러 관심사를 일로 발전시킬 선택권을 원한다. 성수와 호주는 그런 삶을 떠올리게 한다.",
     "reflection": "",
@@ -33,3 +34,6 @@ export const PROUST_INIT = {
     "clues": []
   }
 }
+
+// 새로 가입한 지인 계정은 프루스트 답이 빈 칸으로 시작한다 (lib/account.js)
+export const PROUST_INIT = isFreshStart() ? {} : MINE_INIT

@@ -1,7 +1,8 @@
 // 인지 영역 8개 — docs/prototype.html·self-definition-data.json에서 옮김.
 // selected = 지금 고른 유형 (없으면 null = 보류), cert = 확실성(높음/낮음/미정)
 // discovery = AI와 들여다볼 때 쓰는 질문 (3주차)
-export const COGNITIVE = [
+import { isFreshStart } from '../lib/account.js'
+const MINE = [
   {
     "id": "time",
     "name": "시간 감각",
@@ -203,3 +204,8 @@ export const COGNITIVE = [
     "history": []
   }
 ]
+
+// 새로 가입한 지인 계정은 고른 유형·근거 없이 보류로 시작한다 (lib/account.js)
+export const COGNITIVE = isFreshStart()
+  ? MINE.map((c) => ({ ...c, selected: null, cert: '미정', evidence: '', history: [] }))
+  : MINE
